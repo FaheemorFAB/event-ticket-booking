@@ -7,6 +7,7 @@ import {
 } from '../domain/bookingRules.js';
 import { NotFoundError } from '../domain/errors.js';
 import { fromCents } from '../domain/validators.js';
+import { EVENT_COLUMNS, mapEventRow, type EventRow } from './eventMapper.js';
 import type {
   BookingActionResult,
   BookingStatus,
@@ -34,19 +35,6 @@ export interface IBookingRepository {
   cancelBooking(cmd: CancelBookingCommand): Promise<BookingActionResult>;
 }
 
-interface EventRow {
-  id: string;
-  event_code: string;
-  name: string;
-  venue: string;
-  category: EventCategory;
-  date_time: Date | string;
-  ticket_price_cents: number;
-  seats_available: number;
-  created_at: Date | string;
-  updated_at: Date | string;
-}
-
 interface BookingRow {
   id: string;
   user_id: string;
@@ -66,21 +54,6 @@ interface JoinedBookingRow extends BookingRow {
   event_date_time: Date | string;
   event_ticket_price_cents: number;
   event_seats_available: number;
-}
-
-function mapEvent(row: EventRow): EventRecord {
-  return {
-    id: row.id,
-    eventCode: row.event_code,
-    name: row.name,
-    venue: row.venue,
-    category: row.category,
-    dateTime: new Date(row.date_time).toISOString(),
-    ticketPrice: fromCents(row.ticket_price_cents),
-    seatsAvailable: row.seats_available,
-    createdAt: new Date(row.created_at).toISOString(),
-    updatedAt: new Date(row.updated_at).toISOString()
-  };
 }
 
 function mapBookingWithEvent(row: BookingRow, event: EventRecord): BookingWithEvent {
@@ -138,7 +111,7 @@ export class PostgresBookingRepository implements IBookingRepository {
   async bookTickets(cmd: BookTicketsCommand): Promise<BookingActionResult> {
     return withTransaction(this.pool, async (client) => {
       const eventResult = await client.query<EventRow>(
-        `SELECT id, event_code, name, venue, category, date_time, ticket_price_cents, seats_available, created_at, updated_at
+        `SELECT ${EVENT_COLUMNS}
          FROM events
          WHERE id = $1
          FOR UPDATE`,
@@ -161,7 +134,7 @@ export class PostgresBookingRepository implements IBookingRepository {
          SET seats_available = seats_available - $1,
              updated_at = NOW()
          WHERE id = $2
-         RETURNING id, event_code, name, venue, category, date_time, ticket_price_cents, seats_available, created_at, updated_at`,
+         RETURNING ${EVENT_COLUMNS}`,
         [cmd.tickets, cmd.eventId]
       );
 
@@ -174,7 +147,7 @@ export class PostgresBookingRepository implements IBookingRepository {
         [cmd.userId, cmd.eventId, cmd.tickets, totalPriceCents, cmd.now.toISOString()]
       );
 
-      const event = mapEvent(updatedEventResult.rows[0]!);
+      const event = mapEventRow(updatedEventResult.rows[0]!);
       const booking = mapBookingWithEvent(bookingResult.rows[0]!, event);
       return { booking, event };
     });
@@ -263,11 +236,11 @@ export class PostgresBookingRepository implements IBookingRepository {
          SET seats_available = seats_available + $1,
              updated_at = NOW()
          WHERE id = $2
-         RETURNING id, event_code, name, venue, category, date_time, ticket_price_cents, seats_available, created_at, updated_at`,
+         RETURNING ${EVENT_COLUMNS}`,
         [row.tickets, row.event_id]
       );
 
-      const event = mapEvent(updatedEventResult.rows[0]!);
+      const event = mapEventRow(updatedEventResult.rows[0]!);
       const booking = mapBookingWithEvent(updatedBookingResult.rows[0]!, event);
       return { booking, event };
     });

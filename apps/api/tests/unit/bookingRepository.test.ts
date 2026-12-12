@@ -178,4 +178,69 @@ describe('PostgresBookingRepository', () => {
     expect(list[0]?.event.eventCode).toBe('CON-1');
     expect(list[0]?.totalPrice).toBe(99.98);
   });
+
+  it('cancels confirmed booking atomically, restores seats, and throws NotFoundError when missing', async () => {
+    const happyClientQuery = vi
+      .fn()
+      .mockResolvedValueOnce({ rows: [] }) // BEGIN
+      .mockResolvedValueOnce({
+        rows: [
+          {
+            id: 'b-1',
+            user_id: 'owner-1',
+            event_id: eventRow.id,
+            tickets: 2,
+            total_price_cents: 9998,
+            status: 'confirmed',
+            booked_at: now,
+            cancelled_at: null,
+            event_code: eventRow.event_code,
+            event_name: eventRow.name,
+            event_venue: eventRow.venue,
+            event_category: eventRow.category,
+            event_date_time: eventRow.date_time,
+            event_ticket_price_cents: eventRow.ticket_price_cents,
+            event_seats_available: 8
+          }
+        ]
+      })
+      .mockResolvedValueOnce({
+        rows: [
+          {
+            id: 'b-1',
+            user_id: 'owner-1',
+            event_id: eventRow.id,
+            tickets: 2,
+            total_price_cents: 9998,
+            status: 'cancelled',
+            booked_at: now,
+            cancelled_at: now
+          }
+        ]
+      })
+      .mockResolvedValueOnce({ rows: [{ ...eventRow, seats_available: 10 }] })
+      .mockResolvedValueOnce({ rows: [] }); // COMMIT
+
+    const { pool, release } = createPoolWithClient(happyClientQuery);
+    const repo = new PostgresBookingRepository(pool);
+    const cancelled = await repo.cancelBooking({ bookingId: 'b-1', userId: 'owner-1', now });
+    expect(cancelled.booking.status).toBe('cancelled');
+    expect(cancelled.booking.cancelledAt).toBe(now.toISOString());
+    expect(cancelled.event.seatsAvailable).toBe(10);
+    expect(release).toHaveBeenCalledTimes(1);
+
+    const missingQuery = vi
+      .fn()
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] });
+    const { pool: missingPool } = createPoolWithClient(missingQuery);
+    await expect(
+      new PostgresBookingRepository(missingPool).cancelBooking({
+        bookingId: 'missing',
+        userId: 'owner-1',
+        now
+      })
+    ).rejects.toThrow(NotFoundError);
+  });
 });

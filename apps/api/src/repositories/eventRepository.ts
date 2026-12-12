@@ -1,5 +1,6 @@
 import type { Pool } from 'pg';
-import { fromCents, toCents } from '../domain/validators.js';
+import { toCents } from '../domain/validators.js';
+import { EVENT_COLUMNS, mapEventRow, type EventRow } from './eventMapper.js';
 import type {
   EventCategory,
   EventRecord,
@@ -35,34 +36,6 @@ export interface IEventRepository {
   hasBookings(id: string): Promise<boolean>;
   delete(id: string): Promise<boolean>;
   addSeats(id: string, seats: number): Promise<EventRecord | null>;
-}
-
-interface EventRow {
-  id: string;
-  event_code: string;
-  name: string;
-  venue: string;
-  category: EventCategory;
-  date_time: Date | string;
-  ticket_price_cents: number;
-  seats_available: number;
-  created_at: Date | string;
-  updated_at: Date | string;
-}
-
-function mapEventRow(row: EventRow): EventRecord {
-  return {
-    id: row.id,
-    eventCode: row.event_code,
-    name: row.name,
-    venue: row.venue,
-    category: row.category,
-    dateTime: new Date(row.date_time).toISOString(),
-    ticketPrice: fromCents(row.ticket_price_cents),
-    seatsAvailable: row.seats_available,
-    createdAt: new Date(row.created_at).toISOString(),
-    updatedAt: new Date(row.updated_at).toISOString()
-  };
 }
 
 function escapeLikePattern(value: string): string {
@@ -127,8 +100,6 @@ function buildSearchFilters(criteria: EventSearchCriteria): {
     params
   };
 }
-
-const EVENT_COLUMNS = `id, event_code, name, venue, category, date_time, ticket_price_cents, seats_available, created_at, updated_at`;
 
 /**
  * PostgreSQL repository managing events catalog, multi-criteria search, and atomic seat updates.
