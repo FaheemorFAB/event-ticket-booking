@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { Bebas_Neue, Inter, JetBrains_Mono } from 'next/font/google';
+import { AppProviders } from '../components/layout/AppProviders';
+import { CinemaNavbar } from '../components/layout/CinemaNavbar';
 import './globals.css';
 
 const bebasNeue = Bebas_Neue({
@@ -30,7 +32,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${bebasNeue.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-[#141414] font-sans text-white antialiased">
-        {children}
+        <AppProviders>
+          <CinemaNavbar />
+          {children}
+        </AppProviders>
       </body>
     </html>
   );

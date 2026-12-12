@@ -16,3 +16,7 @@ if (typeof window !== 'undefined' && !window.matchMedia) {
     }))
   });
 }
+
+if (typeof HTMLCanvasElement !== 'undefined') {
+  HTMLCanvasElement.prototype.getContext = vi.fn(() => null);
+}
