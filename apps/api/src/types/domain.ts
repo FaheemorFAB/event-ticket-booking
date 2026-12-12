@@ -13,3 +13,38 @@ export interface AuthResponse {
   user: UserProfile;
   token: string;
 }
+
+export const EVENT_CATEGORIES = ['concert', 'conference', 'sports', 'theatre'] as const;
+export type EventCategory = (typeof EVENT_CATEGORIES)[number];
+
+export interface EventRecord {
+  id: string;
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  dateTime: string;
+  ticketPrice: number;
+  seatsAvailable: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface EventSearchCriteria {
+  name?: string;
+  q?: string;
+  venue?: string;
+  category?: EventCategory;
+  startDate?: string;
+  endDate?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  includePast?: boolean;
+  limit?: number;
+  offset?: number;
+}
+
+export interface PaginatedEvents {
+  events: EventRecord[];
+  total: number;
+}
