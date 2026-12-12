@@ -4,8 +4,10 @@ import helmet from 'helmet';
 import { createHealthRouter, type DatabaseHealthChecker } from './routes/healthRoutes.js';
 import { createAuthRouter } from './routes/authRoutes.js';
 import { createEventRouter } from './routes/eventRoutes.js';
+import { createBookingRouter } from './routes/bookingRoutes.js';
 import { errorHandler, notFoundHandler } from './middleware/errorMiddleware.js';
 import type { AuthService } from './services/authService.js';
+import type { BookingService } from './services/bookingService.js';
 import type { EventService } from './services/eventService.js';
 
 export interface ExtraRouterMount {
@@ -18,6 +20,7 @@ export interface AppDependencies {
   corsOrigin: string;
   authService?: AuthService;
   eventService?: EventService;
+  bookingService?: BookingService;
   requireAuth?: RequestHandler;
   authRateLimiter?: RequestHandler;
   extraRouters?: ExtraRouterMount[];
@@ -57,6 +60,17 @@ export function createApp(deps: AppDependencies): Express {
       '/api/events',
       createEventRouter({
         eventService: deps.eventService,
+        bookingService: deps.bookingService,
+        requireAuth: deps.requireAuth
+      })
+    );
+  }
+
+  if (deps.bookingService && deps.requireAuth) {
+    app.use(
+      '/api/bookings',
+      createBookingRouter({
+        bookingService: deps.bookingService,
         requireAuth: deps.requireAuth
       })
     );

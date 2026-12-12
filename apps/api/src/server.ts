@@ -4,9 +4,11 @@ import { loadEnv } from './config/env.js';
 import { createSupabaseClients } from './config/supabase.js';
 import type { IAuthGateway } from './domain/authGateway.js';
 import { createAuthMiddleware } from './middleware/authMiddleware.js';
+import { PostgresBookingRepository } from './repositories/bookingRepository.js';
 import { PostgresEventRepository } from './repositories/eventRepository.js';
 import { PostgresUserRepository } from './repositories/userRepository.js';
 import { AuthService } from './services/authService.js';
+import { BookingService } from './services/bookingService.js';
 import { EventService } from './services/eventService.js';
 import { SupabaseAuthGateway } from './services/supabaseAuthGateway.js';
 import { SupabaseJwtVerifier } from './services/supabaseJwtVerifier.js';
@@ -15,6 +17,7 @@ const env = loadEnv();
 const pool = createDatabasePool(env.DATABASE_URL, env.DATABASE_SSL);
 const userRepository = new PostgresUserRepository(pool);
 const eventRepository = new PostgresEventRepository(pool);
+const bookingRepository = new PostgresBookingRepository(pool);
 
 const lazyAuthGateway: IAuthGateway = {
   registerUser(input) {
@@ -38,6 +41,7 @@ const tokenVerifier = new SupabaseJwtVerifier({
 
 const authService = new AuthService(lazyAuthGateway, userRepository);
 const eventService = new EventService(eventRepository);
+const bookingService = new BookingService(bookingRepository);
 const requireAuth = createAuthMiddleware({ tokenVerifier, userRepository });
 
 const app = createApp({
@@ -45,6 +49,7 @@ const app = createApp({
   corsOrigin: env.CORS_ORIGIN,
   authService,
   eventService,
+  bookingService,
   requireAuth
 });
 
