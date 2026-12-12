@@ -262,6 +262,10 @@ test.describe('StagePass Full-Stack Browser E2E', () => {
     ).toBeVisible();
     await assertNoPillsInDom(page);
 
+    const searchBox = await page.locator('#filter-search').boundingBox();
+    expect(searchBox).not.toBeNull();
+    expect(searchBox!.height).toBeGreaterThanOrEqual(36);
+
     await expect(
       page.getByRole('button', { name: /sold out - sold out cup final/i }).first()
     ).toBeDisabled();
@@ -324,7 +328,7 @@ test.describe('StagePass Full-Stack Browser E2E', () => {
     await page.getByRole('button', { name: /add seats to playwright gala/i }).click();
     await page.getByRole('button', { name: /\+50 seats/i }).click();
     await page.getByRole('button', { name: /confirm seats/i }).click();
-    await expect(page.getByText('110')).toBeVisible();
+    await expect(page.getByText('110', { exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: /delete playwright gala/i }).click();
     await page.getByRole('button', { name: /confirm delete/i }).click();
