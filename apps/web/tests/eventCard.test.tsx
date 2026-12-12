@@ -38,6 +38,9 @@ describe('EventCard', () => {
     expect(screen.getByText(/120 seats left/i)).toBeInTheDocument();
     const posterImg = screen.getByRole('img', { name: /Midnight Neon Symphony/i });
     expect(posterImg).toHaveAttribute('src', '/images/category-concert.jpg');
+    expect(screen.getByTestId('event-date-tile')).toHaveTextContent('15');
+    expect(screen.getByTestId('event-date-tile')).toHaveTextContent(/Jun/i);
+    expect(screen.getByTestId('ticket-perforation')).toBeInTheDocument();
 
     const bookButton = screen.getByRole('button', { name: /book/i });
     expect(bookButton).toBeEnabled();
