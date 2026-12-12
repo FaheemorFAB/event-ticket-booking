@@ -3,8 +3,10 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { createHealthRouter, type DatabaseHealthChecker } from './routes/healthRoutes.js';
 import { createAuthRouter } from './routes/authRoutes.js';
+import { createEventRouter } from './routes/eventRoutes.js';
 import { errorHandler, notFoundHandler } from './middleware/errorMiddleware.js';
 import type { AuthService } from './services/authService.js';
+import type { EventService } from './services/eventService.js';
 
 export interface ExtraRouterMount {
   path: string;
@@ -15,6 +17,7 @@ export interface AppDependencies {
   checkDatabaseHealth: DatabaseHealthChecker;
   corsOrigin: string;
   authService?: AuthService;
+  eventService?: EventService;
   requireAuth?: RequestHandler;
   authRateLimiter?: RequestHandler;
   extraRouters?: ExtraRouterMount[];
@@ -45,6 +48,16 @@ export function createApp(deps: AppDependencies): Express {
         authService: deps.authService,
         requireAuth: deps.requireAuth,
         rateLimiter: deps.authRateLimiter
+      })
+    );
+  }
+
+  if (deps.eventService && deps.requireAuth) {
+    app.use(
+      '/api/events',
+      createEventRouter({
+        eventService: deps.eventService,
+        requireAuth: deps.requireAuth
       })
     );
   }
