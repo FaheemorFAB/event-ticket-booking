@@ -36,6 +36,8 @@ describe('EventCard', () => {
     expect(screen.getByText('Midnight Neon Symphony')).toBeInTheDocument();
     expect(screen.getByText(/Royal Opera Dome/i)).toBeInTheDocument();
     expect(screen.getByText(/120 seats left/i)).toBeInTheDocument();
+    const posterImg = screen.getByRole('img', { name: /Midnight Neon Symphony/i });
+    expect(posterImg).toHaveAttribute('src', '/images/category-concert.jpg');
 
     const bookButton = screen.getByRole('button', { name: /book/i });
     expect(bookButton).toBeEnabled();
