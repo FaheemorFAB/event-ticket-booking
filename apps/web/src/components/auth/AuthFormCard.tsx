@@ -47,15 +47,16 @@ export function AuthFormCard({ initialMode = 'login', onSuccess }: AuthFormCardP
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from(cardRef.current, {
-          y: 16,
+          y: 12,
           opacity: 0,
-          duration: 0.45,
-          ease: 'power3.out'
+          duration: 0.4,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity'
         });
       });
       return () => mm.revert();
     },
-    { scope: cardRef, dependencies: [mode] }
+    { scope: cardRef, dependencies: [] }
   );
 
   const handleTabChange = (_event: React.SyntheticEvent, nextMode: 'login' | 'register') => {
@@ -112,10 +113,19 @@ export function AuthFormCard({ initialMode = 'login', onSuccess }: AuthFormCardP
   };
 
   return (
-    <div
-      ref={cardRef}
-      className="w-full max-w-md border border-white/10 bg-[#181818]/95 p-7 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-md rounded-[4px]"
-    >
+    <div ref={cardRef} className="flex w-full max-w-md flex-col items-center gap-6">
+      <div className="text-center">
+        <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-white sm:text-5xl">
+          {mode === 'login' ? 'Welcome back' : 'Create an account'}
+        </h1>
+        <p className="mt-2 text-sm text-[#B3B3B3]">
+          {mode === 'login'
+            ? 'Sign in to discover upcoming events and manage your tickets.'
+            : 'Book concerts, sports, conferences, and live theatre on StagePass.'}
+        </p>
+      </div>
+
+      <div className="w-full border border-white/10 bg-[#181818]/95 p-7 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-md rounded-[4px]">
       <div className="mb-5 border-b border-white/10">
         <Tabs
           value={mode}
@@ -234,6 +244,7 @@ export function AuthFormCard({ initialMode = 'login', onSuccess }: AuthFormCardP
               : 'Create Account'}
         </Button>
       </form>
+      </div>
     </div>
   );
 }

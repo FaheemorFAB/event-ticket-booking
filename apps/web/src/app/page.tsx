@@ -13,11 +13,11 @@ export default function HomePage() {
 
   if (isLoading) {
     return (
-      <main className="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center gap-4 bg-[#141414]">
-        <CircularProgress size={32} sx={{ color: '#E50914' }} />
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#B3B3B3]">
-          LOADING STAGEPASS BOX OFFICE
-        </p>
+      <main className="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center bg-[#141414]">
+        <div className="loader-deferred flex flex-col items-center gap-4">
+          <CircularProgress size={28} sx={{ color: '#E50914' }} />
+          <p className="text-sm text-[#A3A3A3]">Loading StagePass...</p>
+        </div>
       </main>
     );
   }

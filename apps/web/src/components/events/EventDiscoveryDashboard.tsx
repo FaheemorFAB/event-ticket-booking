@@ -87,8 +87,16 @@ export function EventDiscoveryDashboard() {
 
   return (
     <main className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6">
-      {!loading && featuredEvent && !isFiltered && (
-        <HeroBillboard event={featuredEvent} onBook={setSelectedEvent} />
+      {loading && !isFiltered ? (
+        <Skeleton
+          variant="rectangular"
+          animation={false}
+          className="loader-deferred skeleton-calm h-[380px] sm:h-[450px]"
+          sx={{ bgcolor: '#181818', borderRadius: '4px' }}
+        />
+      ) : (
+        featuredEvent &&
+        !isFiltered && <HeroBillboard event={featuredEvent} onBook={setSelectedEvent} />
       )}
 
       <SearchFilterBar
@@ -112,13 +120,15 @@ export function EventDiscoveryDashboard() {
       )}
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="loader-deferred grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
             <Skeleton
               key={idx}
               variant="rectangular"
-              height={260}
-              sx={{ bgcolor: '#1F1F1F', borderRadius: '4px' }}
+              animation={false}
+              className="skeleton-calm"
+              height={320}
+              sx={{ bgcolor: '#181818', borderRadius: '4px' }}
             />
           ))}
         </div>
