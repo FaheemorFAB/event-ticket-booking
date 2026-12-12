@@ -9,9 +9,14 @@ node_modules/
 # Build output
 dist/
 build/
+.next/
+out/
+*.tsbuildinfo
 
 # Testing
 coverage/
+playwright-report/
+test-results/
 
 # Logs
 *.log
