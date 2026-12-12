@@ -118,4 +118,16 @@ describe('AuthFormCard', () => {
     await userEvent.click(screen.getByRole('button', { name: /create account/i }));
     await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1));
   });
+
+  it('updates the main heading and subtitle when switching between Sign In and Create Account tabs', async () => {
+    renderWithProviders(<AuthFormCard initialMode="login" />);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/welcome back/i);
+
+    await userEvent.click(screen.getByRole('tab', { name: /create account/i }));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/create an account/i);
+
+    await userEvent.click(screen.getByRole('tab', { name: /sign in/i }));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/welcome back/i);
+  });
 });
