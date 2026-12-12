@@ -16,5 +16,8 @@
     "lint": "npm run lint --workspace=apps/api && npm run lint --workspace=apps/web",
     "db:migrate": "npm run db:migrate --workspace=apps/api",
     "db:seed": "npm run db:seed --workspace=apps/api"
+  },
+  "dependencies": {
+    "serverless-http": "^4.0.0"
   }
 }
