@@ -1,12 +1,23 @@
-import express, { type Express } from 'express';
+import express, { type Express, type RequestHandler, type Router } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { createHealthRouter, type DatabaseHealthChecker } from './routes/healthRoutes.js';
+import { createAuthRouter } from './routes/authRoutes.js';
 import { errorHandler, notFoundHandler } from './middleware/errorMiddleware.js';
+import type { AuthService } from './services/authService.js';
+
+export interface ExtraRouterMount {
+  path: string;
+  router: Router;
+}
 
 export interface AppDependencies {
   checkDatabaseHealth: DatabaseHealthChecker;
   corsOrigin: string;
+  authService?: AuthService;
+  requireAuth?: RequestHandler;
+  authRateLimiter?: RequestHandler;
+  extraRouters?: ExtraRouterMount[];
 }
 
 /**
@@ -26,6 +37,21 @@ export function createApp(deps: AppDependencies): Express {
   app.use(express.json({ limit: '1mb' }));
 
   app.use('/api/health', createHealthRouter(deps.checkDatabaseHealth));
+
+  if (deps.authService && deps.requireAuth) {
+    app.use(
+      '/api/auth',
+      createAuthRouter({
+        authService: deps.authService,
+        requireAuth: deps.requireAuth,
+        rateLimiter: deps.authRateLimiter
+      })
+    );
+  }
+
+  for (const extra of deps.extraRouters ?? []) {
+    app.use(extra.path, extra.router);
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);
