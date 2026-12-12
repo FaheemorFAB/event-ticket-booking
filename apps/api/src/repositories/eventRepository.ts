@@ -69,6 +69,65 @@ function escapeLikePattern(value: string): string {
   return value.replace(/[\\%_]/g, '\\$&');
 }
 
+function buildSearchFilters(criteria: EventSearchCriteria): {
+  whereClause: string;
+  params: unknown[];
+} {
+  const conditions: string[] = [];
+  const params: unknown[] = [];
+
+  const addParam = (value: unknown): string => {
+    params.push(value);
+    return `$${params.length}`;
+  };
+
+  if (!criteria.includePast) {
+    conditions.push('date_time > NOW()');
+  }
+
+  if (criteria.name) {
+    const p = addParam(`%${escapeLikePattern(criteria.name)}%`);
+    conditions.push(`name ILIKE ${p} ESCAPE '\\'`);
+  }
+
+  if (criteria.q) {
+    const p = addParam(`%${escapeLikePattern(criteria.q)}%`);
+    conditions.push(
+      `(name ILIKE ${p} ESCAPE '\\' OR venue ILIKE ${p} ESCAPE '\\' OR event_code ILIKE ${p} ESCAPE '\\')`
+    );
+  }
+
+  if (criteria.venue) {
+    const p = addParam(`%${escapeLikePattern(criteria.venue)}%`);
+    conditions.push(`venue ILIKE ${p} ESCAPE '\\'`);
+  }
+
+  if (criteria.category) {
+    conditions.push(`category = ${addParam(criteria.category)}`);
+  }
+
+  if (criteria.startDate) {
+    conditions.push(`date_time >= ${addParam(criteria.startDate)}`);
+  }
+
+  if (criteria.endDate) {
+    conditions.push(`date_time <= ${addParam(criteria.endDate)}`);
+  }
+
+  if (criteria.minPrice !== undefined) {
+    conditions.push(`ticket_price_cents >= ${addParam(toCents(criteria.minPrice))}`);
+  }
+
+  if (criteria.maxPrice !== undefined) {
+    conditions.push(`ticket_price_cents <= ${addParam(toCents(criteria.maxPrice))}`);
+  }
+
+  return {
+    whereClause: conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '',
+    params
+  };
+}
+
 const EVENT_COLUMNS = `id, event_code, name, venue, category, date_time, ticket_price_cents, seats_available, created_at, updated_at`;
 
 /**
@@ -119,80 +178,31 @@ export class PostgresEventRepository implements IEventRepository {
     const offset = options.offset ?? 0;
     const whereClause = options.includePast ? '' : 'WHERE date_time > NOW()';
 
-    const countResult = await this.pool.query<{ total: string }>(
-      `SELECT COUNT(*)::text AS total FROM events ${whereClause}`
-    );
-    const rowsResult = await this.pool.query<EventRow>(
-      `SELECT ${EVENT_COLUMNS}
-       FROM events
-       ${whereClause}
-       ORDER BY date_time ASC
-       LIMIT $1 OFFSET $2`,
-      [limit, offset]
-    );
-
-    return {
-      events: rowsResult.rows.map(mapEventRow),
-      total: Number(countResult.rows[0]?.total ?? rowsResult.rows.length)
-    };
+    return this.runPaginatedQuery(whereClause, [], limit, offset);
   }
 
   async search(criteria: EventSearchCriteria): Promise<PaginatedEvents> {
-    const conditions: string[] = [];
-    const params: unknown[] = [];
+    const { whereClause, params } = buildSearchFilters(criteria);
+    return this.runPaginatedQuery(
+      whereClause,
+      params,
+      criteria.limit ?? 50,
+      criteria.offset ?? 0
+    );
+  }
 
-    const addParam = (value: unknown): string => {
-      params.push(value);
-      return `$${params.length}`;
-    };
-
-    if (!criteria.includePast) {
-      conditions.push('date_time > NOW()');
-    }
-
-    if (criteria.name) {
-      const p = addParam(`%${escapeLikePattern(criteria.name)}%`);
-      conditions.push(`name ILIKE ${p} ESCAPE '\\'`);
-    }
-
-    if (criteria.q) {
-      const p = addParam(`%${escapeLikePattern(criteria.q)}%`);
-      conditions.push(
-        `(name ILIKE ${p} ESCAPE '\\' OR venue ILIKE ${p} ESCAPE '\\' OR event_code ILIKE ${p} ESCAPE '\\')`
-      );
-    }
-
-    if (criteria.venue) {
-      const p = addParam(`%${escapeLikePattern(criteria.venue)}%`);
-      conditions.push(`venue ILIKE ${p} ESCAPE '\\'`);
-    }
-
-    if (criteria.category) {
-      conditions.push(`category = ${addParam(criteria.category)}`);
-    }
-
-    if (criteria.startDate) {
-      conditions.push(`date_time >= ${addParam(criteria.startDate)}`);
-    }
-
-    if (criteria.endDate) {
-      conditions.push(`date_time <= ${addParam(criteria.endDate)}`);
-    }
-
-    if (criteria.minPrice !== undefined) {
-      conditions.push(`ticket_price_cents >= ${addParam(toCents(criteria.minPrice))}`);
-    }
-
-    if (criteria.maxPrice !== undefined) {
-      conditions.push(`ticket_price_cents <= ${addParam(toCents(criteria.maxPrice))}`);
-    }
-
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-    const limit = criteria.limit ?? 50;
-    const offset = criteria.offset ?? 0;
-
-    const result = await this.pool.query<EventRow & { total_count?: string }>(
-      `SELECT ${EVENT_COLUMNS}, COUNT(*) OVER()::text AS total_count
+  private async runPaginatedQuery(
+    whereClause: string,
+    params: unknown[],
+    limit: number,
+    offset: number
+  ): Promise<PaginatedEvents> {
+    const countResult = await this.pool.query<{ total: string }>(
+      `SELECT COUNT(*)::text AS total FROM events ${whereClause}`,
+      params
+    );
+    const rowsResult = await this.pool.query<EventRow>(
+      `SELECT ${EVENT_COLUMNS}
        FROM events
        ${whereClause}
        ORDER BY date_time ASC
@@ -200,10 +210,9 @@ export class PostgresEventRepository implements IEventRepository {
       [...params, limit, offset]
     );
 
-    const total = result.rows.length > 0 ? Number(result.rows[0]?.total_count ?? result.rows.length) : 0;
     return {
-      events: result.rows.map(mapEventRow),
-      total
+      events: rowsResult.rows.map(mapEventRow),
+      total: Number(countResult.rows[0]?.total ?? rowsResult.rows.length)
     };
   }
 

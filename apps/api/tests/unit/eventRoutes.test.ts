@@ -366,5 +366,44 @@ describe('Events REST Endpoints & Authorization Contract', () => {
       .set('Authorization', `Bearer ${patronToken}`);
     expect(byDateAndPrice.status).toBe(200);
     expect(byDateAndPrice.body.events.map((e: EventRecord) => e.eventCode)).toEqual(['CON-01']);
+
+    const byId = await request(app)
+      .get(`/api/events/${concert.id}`)
+      .set('Authorization', `Bearer ${patronToken}`);
+    expect(byId.status).toBe(200);
+    expect(byId.body.event.eventCode).toBe('CON-01');
+
+    const badId = await request(app)
+      .get('/api/events/not-a-uuid')
+      .set('Authorization', `Bearer ${patronToken}`);
+    expect(badId.status).toBe(400);
+
+    const missingId = await request(app)
+      .get('/api/events/550e8400-e29b-41d4-a716-446655440099')
+      .set('Authorization', `Bearer ${patronToken}`);
+    expect(missingId.status).toBe(404);
+  });
+
+  it('rejects deleting an event that has existing bookings with 409 Conflict', async () => {
+    const bookedEvent: EventRecord = {
+      id: '550e8400-e29b-41d4-a716-446655440030',
+      eventCode: 'CON-BOOKED',
+      name: 'Sold Show',
+      venue: 'Arena',
+      category: 'concert',
+      dateTime: '2027-10-01T18:00:00.000Z',
+      ticketPrice: 60,
+      seatsAvailable: 10,
+      createdAt: '',
+      updatedAt: ''
+    };
+    const { app } = setupApp([bookedEvent], new Set([bookedEvent.id]));
+    const adminToken = await signToken(admin);
+
+    const res = await request(app)
+      .delete(`/api/events/${bookedEvent.id}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('CONFLICT');
   });
 });
