@@ -32,15 +32,15 @@ describe('EventCard', () => {
       </ThemeProvider>
     );
 
-    expect(screen.getByText('CON-2027-01')).toBeInTheDocument();
+    expect(screen.queryByText('CON-2027-01')).not.toBeInTheDocument();
     expect(screen.getByText('Midnight Neon Symphony')).toBeInTheDocument();
     expect(screen.getByText(/Royal Opera Dome/i)).toBeInTheDocument();
     expect(screen.getByText(/120 seats left/i)).toBeInTheDocument();
+    expect(screen.getByText('$75.00')).toBeInTheDocument();
     const posterImg = screen.getByRole('img', { name: /Midnight Neon Symphony/i });
     expect(posterImg).toHaveAttribute('src', '/images/category-concert.jpg');
-    expect(screen.getByTestId('event-date-tile')).toHaveTextContent('15');
-    expect(screen.getByTestId('event-date-tile')).toHaveTextContent(/Jun/i);
-    expect(screen.getByTestId('ticket-perforation')).toBeInTheDocument();
+    expect(screen.getByText(/Concert/i)).toBeInTheDocument();
+    expect(screen.queryByTestId('event-date-tile')).not.toBeInTheDocument();
 
     const bookButton = screen.getByRole('button', { name: /book/i });
     expect(bookButton).toBeEnabled();

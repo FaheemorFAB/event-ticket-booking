@@ -65,7 +65,8 @@ describe('ProtectedRoute Guard', () => {
       true
     );
 
-    expect(screen.getByText(/403 \/\/ ACCESS RESTRICTED/i)).toBeInTheDocument();
+    expect(screen.getByText(/access restricted/i)).toBeInTheDocument();
+    expect(screen.queryByText(/403 \/\//i)).not.toBeInTheDocument();
     expect(screen.queryByText(/protected secret stage/i)).not.toBeInTheDocument();
   });
 

@@ -275,7 +275,7 @@ test.describe('StagePass Full-Stack Browser E2E', () => {
     await expect(page.getByTestId('booking-total-due')).toHaveText('$150.00');
     await page.getByRole('button', { name: /confirm booking/i }).click();
 
-    await expect(page.getByText('CONFIRMED', { exact: true })).toBeVisible();
+    await expect(page.getByText('Confirmed', { exact: true })).toBeVisible();
     await page.getByRole('link', { name: /view my bookings/i }).click();
 
     await expect(page.getByRole('heading', { name: /MY BOOKINGS/i })).toBeVisible();

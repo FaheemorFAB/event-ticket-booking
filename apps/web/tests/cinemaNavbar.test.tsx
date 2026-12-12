@@ -60,7 +60,7 @@ describe('CinemaNavbar', () => {
     expect(screen.getByRole('link', { name: /browse events/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /my bookings/i })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /admin studio/i })).not.toBeInTheDocument();
-    expect(screen.getByText('PATRON')).toBeInTheDocument();
+    expect(screen.getByText('Patron')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: /sign out/i }));
     expect(logout).toHaveBeenCalledTimes(1);
@@ -80,6 +80,6 @@ describe('CinemaNavbar', () => {
     });
 
     expect(screen.getByRole('link', { name: /admin studio/i })).toBeInTheDocument();
-    expect(screen.getByText('ADMIN')).toBeInTheDocument();
+    expect(screen.getByText('Admin')).toBeInTheDocument();
   });
 });
