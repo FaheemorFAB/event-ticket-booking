@@ -11,6 +11,7 @@ import {
   TableRow
 } from '@mui/material';
 import { Edit, PlusSquare, Trash2 } from 'lucide-react';
+import { getEventArtwork } from '../../lib/artwork';
 import { formatCurrency, formatEventDateTime } from '../../lib/formatters';
 import type { EventRecord } from '../../types/api';
 
@@ -75,21 +76,31 @@ export function AdminEventTable({
               sx={{ '& td': { borderBottom: '1px solid #2F2F2F' } }}
             >
               <TableCell>
-                <span className="border border-[#2F2F2F] bg-[#141414] px-2 py-0.5 font-mono text-xs text-[#B3B3B3] rounded-[2px]">
+                <span className="inline-block whitespace-nowrap border border-[#2F2F2F] bg-[#141414] px-2 py-0.5 font-mono text-xs text-[#B3B3B3] rounded-[2px]">
                   {event.eventCode}
                 </span>
               </TableCell>
               <TableCell>
-                <p className="font-semibold text-white">{event.name}</p>
-                <p className="text-xs text-[#B3B3B3]">{event.venue}</p>
+                <div className="flex items-center gap-3">
+                  <img
+                    src={getEventArtwork(event.category).src}
+                    alt=""
+                    aria-hidden="true"
+                    className="hidden h-9 w-16 shrink-0 border border-white/10 object-cover sm:block rounded-[2px]"
+                  />
+                  <div className="min-w-[180px]">
+                    <p className="font-semibold text-white">{event.name}</p>
+                    <p className="text-xs text-[#9E9E9E]">{event.venue}</p>
+                  </div>
+                </div>
               </TableCell>
               <TableCell>
-                <span className="border border-[#3A3A3A] px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-[#B3B3B3] rounded-[2px]">
+                <span className="inline-block whitespace-nowrap border border-[#3A3A3A] px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-[#B3B3B3] rounded-[2px]">
                   {event.category}
                 </span>
               </TableCell>
               <TableCell>
-                <span className="font-mono text-xs tabular-nums text-[#B3B3B3]">
+                <span className="whitespace-nowrap font-mono text-xs tabular-nums text-[#B3B3B3]">
                   {formatEventDateTime(event.dateTime)}
                 </span>
               </TableCell>
@@ -108,14 +119,14 @@ export function AdminEventTable({
                 </span>
               </TableCell>
               <TableCell align="right">
-                <div className="flex flex-wrap justify-end gap-2">
+                <div className="flex flex-wrap justify-end gap-2 lg:flex-nowrap">
                   <Button
                     size="small"
                     variant="outlined"
                     onClick={() => onAddSeats(event)}
                     aria-label={`Add seats to ${event.name}`}
                     startIcon={<PlusSquare className="h-3.5 w-3.5" />}
-                    sx={{ borderColor: '#2F2F2F', color: '#46D369' }}
+                    sx={{ borderColor: '#2F2F2F', color: '#46D369', whiteSpace: 'nowrap' }}
                   >
                     + Seats
                   </Button>
@@ -125,7 +136,7 @@ export function AdminEventTable({
                     onClick={() => onEdit(event)}
                     aria-label={`Edit ${event.name}`}
                     startIcon={<Edit className="h-3.5 w-3.5" />}
-                    sx={{ borderColor: '#2F2F2F', color: '#FFFFFF' }}
+                    sx={{ borderColor: '#2F2F2F', color: '#FFFFFF', whiteSpace: 'nowrap' }}
                   >
                     Edit
                   </Button>
@@ -135,7 +146,7 @@ export function AdminEventTable({
                     onClick={() => onDelete(event)}
                     aria-label={`Delete ${event.name}`}
                     startIcon={<Trash2 className="h-3.5 w-3.5" />}
-                    sx={{ borderColor: '#E50914', color: '#E50914' }}
+                    sx={{ borderColor: '#E50914', color: '#E50914', whiteSpace: 'nowrap' }}
                   >
                     Delete
                   </Button>

@@ -205,6 +205,18 @@ npm run dev:web
 npm run build
 ```
 
+### 7. Netlify Deployment (`netlify.toml` + Serverless API)
+StagePass is pre-configured for unified single-domain Netlify deployment via root [netlify.toml](netlify.toml) and [netlify/functions/api.mts](netlify/functions/api.mts):
+- **Frontend (`apps/web`):** Deployed with `@netlify/plugin-nextjs` (OpenNext runtime) publishing `apps/web/.next`.
+- **Backend (`/api/*`):** Routed to `/.netlify/functions/api` (`serverless-http` wrapping the shared Express runtime in `apps/api/src/runtime.ts`), keeping DB pooling and Supabase JWT checks intact on the same origin.
+- **Netlify Environment Variables (Site Configuration -> Environment variables):**
+  - `DATABASE_URL` (use Supabase **Session Pooler** URI with `DATABASE_SSL=true` for IPv4 serverless reachability)
+  - `DATABASE_SSL=true`
+  - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (mark `SUPABASE_SERVICE_ROLE_KEY` and `DATABASE_URL` as secret)
+  - `SUPABASE_JWT_SECRET` (optional if using JWKS)
+  - `NEXT_PUBLIC_API_URL=""` (empty string routes browser requests to same-origin `/api/*`)
+  - `NEXT_PUBLIC_APP_NAME=StagePass`
+
 ---
 
 ## Test Report & Coverage
@@ -218,17 +230,18 @@ npm run build
 NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost npm run test:e2e --workspace=apps/web
 ```
 
-### Observed Test Results (After Final Code Edit `145a794`)
+### Observed Test Results (After Final Code Edit `6ba56c1`)
 
 | Check / Workspace | Result | Coverage / Scope Notes |
 | --- | --- | --- |
-| **Backend (`apps/api` Vitest)** | **22 passed \| 3 skipped (25) files**<br>**75 passed \| 3 skipped (78) tests** | **95.54% Stmts \| 83.83% Branch \| 95.91% Funcs \| 95.54% Lines**. The 3 skipped suites (`bookingRepository.int.test.ts`, `eventRepository.int.test.ts`, `userRepository.int.test.ts`) are gated on `TEST_DATABASE_URL` locally and execute against live `postgres:16-alpine` in GitHub Actions CI. |
-| **Frontend (`apps/web` Vitest + RTL)** | **15 passed (15) files**<br>**36 passed (36) tests** | **89.11% Stmts \| 83.88% Branch \| 78.04% Funcs \| 89.11% Lines**. Covers Netflix theme invariants, API client/error handling, AuthContext, CinemaNavbar, ProtectedRoute, EventDiscoveryDashboard, SearchFilterBar, BookingModal, TicketStubReceipt, MyBookingsView, and AdminStudioView. |
+| **Backend (`apps/api` Vitest)** | **23 passed \| 3 skipped (26) files**<br>**76 passed \| 3 skipped (79) tests** | **95.15% Stmts \| 83.87% Branch \| 93.26% Funcs \| 95.15% Lines**. Includes Netlify serverless Express runtime tests; the 3 skipped DB suites (`bookingRepository.int.test.ts`, `eventRepository.int.test.ts`, `userRepository.int.test.ts`) run against live `postgres:16-alpine` in GitHub Actions CI. |
+| **Frontend (`apps/web` Vitest + RTL)** | **16 passed (16) files**<br>**37 passed (37) tests** | **88.9% Stmts \| 83.62% Branch \| 78.22% Funcs \| 88.9% Lines**. Covers cinema key-art registry (`artwork.ts`), Netflix theme invariants, API client/error handling, AuthContext, CinemaNavbar, ProtectedRoute, EventDiscoveryDashboard, SearchFilterBar, BookingModal pass strip, TicketStubReceipt barcode, MyBookingsView, and AdminStudioView. |
 | **Browser E2E (`apps/web` Playwright)** | **2 passed (7.9s)** | Runs headless Google Chrome against production `next start` with stateful `/api/**` harness. Verifies patron login -> booking -> stub -> cancellation, mobile (`390x844`) & desktop (`1440x900`) Admin CRUD + seat replenishment, `#filter-search` height `>= 36px`, and zero `rounded-full` pills across rendered DOM. |
+| **Netlify Bundle Check (`esbuild`)** | **Passed (exit 0, 78ms)** | Bundles `netlify/functions/api.mts` cleanly with `pg-native` marked external. |
 | **Typecheck (`tsc --noEmit` & `next typegen`)** | **Passed (exit 0)** | Zero TypeScript errors across `apps/api` and `apps/web`. |
 | **Lint (`eslint`)** | **Passed (exit 0)** | Clean ESLint pass across both workspaces. |
 | **Production Build (`tsc` & `next build`)** | **Passed (exit 0)** | Compiled `apps/api/dist` and all Next.js App Router pages (`/`, `/admin`, `/bookings`, `/login`, `/register`). |
-| **CI PostgreSQL 16 Pipeline** | **Passing on PRs #1–#7** | Runs `npm run db:migrate`, `typecheck`, `lint`, `test:coverage` (including parallel concurrency booking/cancellation Postgres integration tests), and `build`. |
+| **CI PostgreSQL 16 Pipeline** | **Passing on PRs #1–#8** | Runs `npm run db:migrate`, `typecheck`, `lint`, `test:coverage` (including parallel concurrency booking/cancellation Postgres integration tests), and `build`. |
 
 ### Sprint-by-Sprint TDD History
 - **PR #1 (`feat/sprint-0-foundation`):** Monorepo workspaces, CI Postgres 16 pipeline, Express error framework, migrations & RLS hardening, Next.js base shell.
@@ -238,7 +251,8 @@ NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost npm run test:e2e --wor
 - **PR #5 (`feat/sprint-4-web-foundation`):** Netflix dark theme tokens, WebGL GLSL spotlight shader, `CinemaNavbar`, `AuthContext`, `/login`, `/register`, and `ProtectedRoute`.
 - **PR #6 (`feat/sprint-5-web-events-booking`):** GSAP `HeroBillboard`, multi-filter `SearchFilterBar`, `EventRail`/`EventCard`, `BookingModal`, and `TicketStubReceipt`.
 - **PR #7 (`feat/sprint-6-web-bookings-admin`):** `MyBookingsView` ledger & cancellation modal, `AdminStudioView` drawer/table/seat replenishment, and Playwright Chrome E2E suite.
-- **Sprint 7 (`docs/sprint-7-deliverables`):** Input box-sizing CSS layer fix (`@layer base` + `content-box`), Chrome visual verification screenshots, comprehensive `README.md`, and unedited raw `prompts/` history export.
+- **PR #8 (`docs/sprint-7-deliverables`):** Input box-sizing CSS layer fix (`@layer base` + `content-box`), Chrome visual verification screenshots, comprehensive `README.md`, and unedited `prompts/` history export.
+- **Cinema Redesign & Netlify Adapter (`feat/cinema-ui-netlify`):** Bespoke dark cinema key-art assets (`apps/web/public/images/`), widescreen hero/card/ledger/admin visual elevation, tactile ticket pass strip & barcode stub, shared `runtime.ts`, `netlify/functions/api.mts`, and `netlify.toml`.
 
 ---
 

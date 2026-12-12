@@ -69,7 +69,7 @@ export function SearchFilterBar({
   return (
     <section
       aria-label="Event search and filters"
-      className="border border-[#2F2F2F] bg-[#181818] p-5 rounded-[4px]"
+      className="border border-white/[0.08] bg-[#161616] p-5 rounded-[4px]"
     >
       <div className="mb-4 border-b border-[#2F2F2F] overflow-x-auto">
         <Tabs
