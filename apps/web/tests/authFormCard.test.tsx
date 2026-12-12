@@ -83,4 +83,39 @@ describe('AuthFormCard', () => {
 
     await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1));
   });
+
+  it('switches between tabs, toggles password visibility, and submits new account registration', async () => {
+    const onSuccess = vi.fn();
+    const fetchMock = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      status: 201,
+      json: async () => ({
+        user: {
+          id: 'u2',
+          name: 'Grace Hopper',
+          email: 'grace@example.com',
+          role: 'user',
+          createdAt: '',
+          updatedAt: ''
+        },
+        token: 'reg-jwt'
+      })
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderWithProviders(<AuthFormCard initialMode="login" onSuccess={onSuccess} />);
+
+    await userEvent.click(screen.getByRole('tab', { name: /create account/i }));
+    await userEvent.type(screen.getByLabelText(/full name/i), 'Grace Hopper');
+    await userEvent.type(screen.getByLabelText(/email address/i), 'grace@example.com');
+    const passwordInput = screen.getByLabelText(/^password/i);
+    await userEvent.type(passwordInput, 'Compiler123!');
+    expect(passwordInput).toHaveAttribute('type', 'password');
+
+    await userEvent.click(screen.getByRole('button', { name: /toggle password visibility/i }));
+    expect(passwordInput).toHaveAttribute('type', 'text');
+
+    await userEvent.click(screen.getByRole('button', { name: /create account/i }));
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1));
+  });
 });
