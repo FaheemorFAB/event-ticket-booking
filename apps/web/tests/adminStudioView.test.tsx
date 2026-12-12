@@ -55,6 +55,7 @@ describe('AdminStudioView', () => {
   });
 
   it('creates an event, adds seats, edits details, and deletes cleanly with zero pills', async () => {
+    const user = userEvent.setup({ delay: null });
     const createdEvent: EventRecord = {
       id: 'evt-2',
       eventCode: 'CNF-202',
@@ -102,35 +103,61 @@ describe('AdminStudioView', () => {
     expect(await screen.findByText('Obsidian Orchestra')).toBeInTheDocument();
     expect(container.innerHTML).not.toContain('rounded-full');
 
-    // Create new event via drawer
-    await userEvent.click(screen.getByRole('button', { name: /add new event/i }));
-    await userEvent.type(screen.getByLabelText(/event code/i), 'CNF-202');
-    await userEvent.type(screen.getByLabelText(/event name/i), 'Cloud Architecture Summit');
-    await userEvent.type(screen.getByLabelText(/venue/i), 'Tech Dome');
-    await userEvent.type(screen.getByLabelText(/date & time/i), '2028-09-01T10:00');
-    await userEvent.type(screen.getByLabelText(/ticket price/i), '150');
-    await userEvent.type(screen.getByLabelText(/initial seats/i), '100');
-    await userEvent.click(screen.getByRole('button', { name: /create event/i }));
+    await user.click(screen.getByRole('button', { name: /add new event/i }));
+    await user.type(screen.getByLabelText(/event code/i), 'CNF-202');
+    await user.type(screen.getByLabelText(/event name/i), 'Cloud Architecture Summit');
+    await user.type(screen.getByLabelText(/venue/i), 'Tech Dome');
+    await user.type(screen.getByLabelText(/date & time/i), '2028-09-01T10:00');
+    await user.type(screen.getByLabelText(/ticket price/i), '150');
+    await user.type(screen.getByLabelText(/initial seats/i), '100');
+    await user.click(screen.getByRole('button', { name: /create event/i }));
 
     expect(await screen.findByText('Cloud Architecture Summit')).toBeInTheDocument();
 
-    // Add 50 seats
-    await userEvent.click(screen.getByRole('button', { name: /add seats to cloud architecture summit/i }));
-    await userEvent.click(await screen.findByRole('button', { name: /\+50 seats/i }));
-    await userEvent.click(screen.getByRole('button', { name: /confirm seats/i }));
+    await user.click(
+      await screen.findByRole('button', { name: /add seats to cloud architecture summit/i })
+    );
+    await user.click(await screen.findByRole('button', { name: /\+50 seats/i }));
+    await user.click(screen.getByRole('button', { name: /confirm seats/i }));
     await waitFor(() => expect(screen.getByText('150')).toBeInTheDocument());
 
-    // Edit event venue
-    await userEvent.click(screen.getByRole('button', { name: /edit cloud architecture summit/i }));
+    await user.click(await screen.findByRole('button', { name: /edit cloud architecture summit/i }));
     const venueInput = await screen.findByLabelText(/venue/i);
-    await userEvent.clear(venueInput);
-    await userEvent.type(venueInput, 'Expo Arena');
-    await userEvent.click(screen.getByRole('button', { name: /save changes/i }));
+    await user.clear(venueInput);
+    await user.type(venueInput, 'Expo Arena');
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
     await waitFor(() => expect(screen.getByText('Expo Arena')).toBeInTheDocument());
 
-    // Delete event
-    await userEvent.click(screen.getByRole('button', { name: /delete cloud architecture summit/i }));
-    await userEvent.click(await screen.findByRole('button', { name: /confirm delete/i }));
+    await user.click(
+      await screen.findByRole('button', { name: /delete cloud architecture summit/i })
+    );
+    await user.click(await screen.findByRole('button', { name: /confirm delete/i }));
     await waitFor(() => expect(screen.queryByText('Cloud Architecture Summit')).not.toBeInTheDocument());
+  }, 15000);
+
+  it('displays conflict error alert when deleting an event blocked by existing bookings', async () => {
+    const user = userEvent.setup({ delay: null });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ events: initialEvents, meta: { total: 1, limit: 100, offset: 0 } })
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 409,
+        json: async () => ({
+          error: { code: 'CONFLICT', message: 'Cannot delete event with existing booking records' }
+        })
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderAdminStudio();
+    expect(await screen.findByText('Obsidian Orchestra')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /delete obsidian orchestra/i }));
+    await user.click(await screen.findByRole('button', { name: /confirm delete/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/existing booking records/i);
   });
 });

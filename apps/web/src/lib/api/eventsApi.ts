@@ -22,6 +22,18 @@ export interface EventSearchFilters {
   includePast?: boolean;
 }
 
+export interface CreateEventPayload {
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  dateTime: string;
+  ticketPrice: number;
+  seatsAvailable: number;
+}
+
+export type UpdateEventPayload = Partial<CreateEventPayload>;
+
 export function fetchUpcomingEvents(
   token: string,
   options: { includePast?: boolean; limit?: number; offset?: number } = {},
@@ -70,4 +82,57 @@ export function searchEvents(
       onUnauthorized
     }
   );
+}
+
+export function createEvent(
+  token: string,
+  payload: CreateEventPayload,
+  onUnauthorized?: () => void
+): Promise<{ event: EventRecord }> {
+  return apiFetch<{ event: EventRecord }>('/api/events', {
+    method: 'POST',
+    body: payload,
+    token,
+    onUnauthorized
+  });
+}
+
+export function updateEvent(
+  token: string,
+  eventId: string,
+  payload: UpdateEventPayload,
+  onUnauthorized?: () => void
+): Promise<{ event: EventRecord }> {
+  return apiFetch<{ event: EventRecord }>(`/api/events/${eventId}`, {
+    method: 'PUT',
+    body: payload,
+    token,
+    onUnauthorized
+  });
+}
+
+export function deleteEvent(
+  token: string,
+  eventId: string,
+  onUnauthorized?: () => void
+): Promise<{ deleted: boolean; id: string }> {
+  return apiFetch<{ deleted: boolean; id: string }>(`/api/events/${eventId}`, {
+    method: 'DELETE',
+    token,
+    onUnauthorized
+  });
+}
+
+export function addEventSeats(
+  token: string,
+  eventId: string,
+  seats: number,
+  onUnauthorized?: () => void
+): Promise<{ event: EventRecord }> {
+  return apiFetch<{ event: EventRecord }>(`/api/events/${eventId}/add-seats`, {
+    method: 'POST',
+    body: { seats },
+    token,
+    onUnauthorized
+  });
 }

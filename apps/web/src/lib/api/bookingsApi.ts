@@ -19,3 +19,26 @@ export function bookEventTickets(
     onUnauthorized
   });
 }
+
+export function fetchMyBookings(
+  token: string,
+  onUnauthorized?: () => void
+): Promise<{ bookings: BookingWithEvent[] }> {
+  return apiFetch<{ bookings: BookingWithEvent[] }>('/api/bookings/me', {
+    method: 'GET',
+    token,
+    onUnauthorized
+  });
+}
+
+export function cancelBooking(
+  token: string,
+  bookingId: string,
+  onUnauthorized?: () => void
+): Promise<BookingActionResponse> {
+  return apiFetch<BookingActionResponse>(`/api/bookings/${bookingId}/cancel`, {
+    method: 'POST',
+    token,
+    onUnauthorized
+  });
+}
