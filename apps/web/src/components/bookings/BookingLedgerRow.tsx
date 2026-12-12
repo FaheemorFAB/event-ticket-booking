@@ -36,7 +36,7 @@ export function BookingLedgerRow({
 
   return (
     <article
-      className={`flex flex-col justify-between gap-5 border border-white/[0.08] border-l-4 bg-[#161616] p-5 md:flex-row md:items-center rounded-[4px] ${
+      className={`flex flex-col justify-between gap-5 border border-white/10 border-l-4 bg-[#181818] p-5 shadow-[0_10px_28px_rgba(0,0,0,0.35)] md:flex-row md:items-center rounded-[4px] ${
         isConfirmed ? 'border-l-[#46D369]' : 'border-l-[#525252] opacity-85'
       }`}
     >
@@ -54,59 +54,48 @@ export function BookingLedgerRow({
           />
         </div>
 
-        <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span
-            className={`border px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-widest rounded-[2px] ${
-              isConfirmed
-                ? 'border-[#46D369]/60 bg-[#46D369]/10 text-[#46D369]'
-                : 'border-[#525252] bg-[#1F1F1F] text-[#B3B3B3]'
-            }`}
-          >
-            {booking.status.toUpperCase()}
-          </span>
-          <span className="border border-[#2F2F2F] bg-[#141414] px-2 py-0.5 font-mono text-[11px] text-[#B3B3B3] rounded-[2px]">
-            {booking.event.eventCode}
-          </span>
-          <span className="font-mono text-[11px] uppercase tracking-widest text-[#B3B3B3]">
-            {booking.event.category}
-          </span>
-        </div>
+        <div className="flex flex-col gap-1.5">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span
+              className={`font-semibold ${isConfirmed ? 'text-[#46D369]' : 'text-[#808080]'}`}
+            >
+              {isConfirmed ? 'Confirmed' : 'Cancelled'}
+            </span>
+            <span aria-hidden="true" className="text-white/25">
+              ·
+            </span>
+            <span className="capitalize text-[#A3A3A3]">{booking.event.category}</span>
+          </div>
 
-        <h2 className="text-xl font-bold text-white">{booking.event.name}</h2>
+          <h2 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-white">
+            {booking.event.name}
+          </h2>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#B3B3B3]">
-          <span className="flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 text-[#E50914]" aria-hidden="true" />
-            {booking.event.venue}
-          </span>
-          <span className="hidden text-[#3A3A3A] sm:inline">|</span>
-          <span className="flex items-center gap-1.5 font-mono tabular-nums">
-            <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-            {formatEventDateTime(booking.event.dateTime)}
-          </span>
-          <span className="hidden text-[#3A3A3A] sm:inline">|</span>
-          <span className="font-mono text-[11px] text-[#808080]">
-            Booked: {formatEventDateTime(booking.bookedAt)}
-          </span>
-        </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#B3B3B3]">
+            <span className="flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-[#737373]" aria-hidden="true" />
+              {booking.event.venue}
+            </span>
+            <span className="flex items-center gap-1.5 tabular-nums">
+              <Calendar className="h-3.5 w-3.5 text-[#737373]" aria-hidden="true" />
+              {formatEventDateTime(booking.event.dateTime)}
+            </span>
+          </div>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-6 border-t border-[#2F2F2F] pt-4 md:border-t-0 md:pt-0">
+      <div className="flex flex-wrap items-center justify-between gap-6 border-t border-white/[0.06] pt-4 md:border-t-0 md:pt-0">
         <div className="flex items-center gap-6">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-[#B3B3B3]">PASSES</p>
-            <p className="mt-0.5 flex items-center gap-1.5 font-mono text-base font-bold tabular-nums text-white">
-              <Ticket className="h-4 w-4 text-[#E50914]" aria-hidden="true" />
+            <p className="text-xs text-[#9E9E9E]">Tickets</p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-base font-bold tabular-nums text-white">
+              <Ticket className="h-4 w-4 text-[#A3A3A3]" aria-hidden="true" />
               {booking.tickets}
             </p>
           </div>
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-[#B3B3B3]">
-              TOTAL PAID
-            </p>
-            <p className="mt-0.5 font-mono text-lg font-bold tabular-nums text-white">
+            <p className="text-xs text-[#9E9E9E]">Total paid</p>
+            <p className="mt-0.5 text-lg font-bold tabular-nums text-white">
               {formatCurrency(booking.totalPrice)}
             </p>
           </div>

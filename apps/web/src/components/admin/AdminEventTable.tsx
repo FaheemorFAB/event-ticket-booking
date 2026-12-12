@@ -36,35 +36,35 @@ export function AdminEventTable({
       <Table aria-label="Admin events inventory table">
         <TableHead>
           <TableRow sx={{ backgroundColor: '#141414' }}>
-            <TableCell sx={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: '#B3B3B3' }}>
-              CODE
+            <TableCell sx={{ fontSize: '0.75rem', fontWeight: 600, color: '#9E9E9E' }}>
+              Code
             </TableCell>
-            <TableCell sx={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: '#B3B3B3' }}>
-              EVENT &amp; VENUE
+            <TableCell sx={{ fontSize: '0.75rem', fontWeight: 600, color: '#9E9E9E' }}>
+              Event &amp; venue
             </TableCell>
-            <TableCell sx={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: '#B3B3B3' }}>
-              CATEGORY
+            <TableCell sx={{ fontSize: '0.75rem', fontWeight: 600, color: '#9E9E9E' }}>
+              Category
             </TableCell>
-            <TableCell sx={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: '#B3B3B3' }}>
-              SCHEDULE
-            </TableCell>
-            <TableCell
-              align="right"
-              sx={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: '#B3B3B3' }}
-            >
-              PRICE
+            <TableCell sx={{ fontSize: '0.75rem', fontWeight: 600, color: '#9E9E9E' }}>
+              Date
             </TableCell>
             <TableCell
               align="right"
-              sx={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: '#B3B3B3' }}
+              sx={{ fontSize: '0.75rem', fontWeight: 600, color: '#9E9E9E' }}
             >
-              SEATS
+              Price
             </TableCell>
             <TableCell
               align="right"
-              sx={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: '#B3B3B3' }}
+              sx={{ fontSize: '0.75rem', fontWeight: 600, color: '#9E9E9E' }}
             >
-              ACTIONS
+              Seats
+            </TableCell>
+            <TableCell
+              align="right"
+              sx={{ fontSize: '0.75rem', fontWeight: 600, color: '#9E9E9E' }}
+            >
+              Actions
             </TableCell>
           </TableRow>
         </TableHead>
@@ -73,10 +73,10 @@ export function AdminEventTable({
             <TableRow
               key={event.id}
               hover
-              sx={{ '& td': { borderBottom: '1px solid #2F2F2F' } }}
+              sx={{ '& td': { borderBottom: '1px solid rgba(255,255,255,0.06)' } }}
             >
               <TableCell>
-                <span className="inline-block whitespace-nowrap border border-[#2F2F2F] bg-[#141414] px-2 py-0.5 font-mono text-xs text-[#B3B3B3] rounded-[2px]">
+                <span className="whitespace-nowrap font-mono text-xs text-[#9E9E9E]">
                   {event.eventCode}
                 </span>
               </TableCell>
@@ -95,23 +95,23 @@ export function AdminEventTable({
                 </div>
               </TableCell>
               <TableCell>
-                <span className="inline-block whitespace-nowrap border border-[#3A3A3A] px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-[#B3B3B3] rounded-[2px]">
+                <span className="whitespace-nowrap text-xs capitalize text-[#D4D4D4]">
                   {event.category}
                 </span>
               </TableCell>
               <TableCell>
-                <span className="whitespace-nowrap font-mono text-xs tabular-nums text-[#B3B3B3]">
+                <span className="whitespace-nowrap text-xs tabular-nums text-[#B3B3B3]">
                   {formatEventDateTime(event.dateTime)}
                 </span>
               </TableCell>
               <TableCell align="right">
-                <span className="font-mono text-sm font-semibold tabular-nums text-white">
+                <span className="text-sm font-semibold tabular-nums text-white">
                   {formatCurrency(event.ticketPrice)}
                 </span>
               </TableCell>
               <TableCell align="right">
                 <span
-                  className={`font-mono text-sm font-bold tabular-nums ${
+                  className={`text-sm font-bold tabular-nums ${
                     event.seatsAvailable === 0 ? 'text-[#E50914]' : 'text-[#46D369]'
                   }`}
                 >

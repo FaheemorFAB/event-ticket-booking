@@ -123,11 +123,8 @@ export function EventDiscoveryDashboard() {
           ))}
         </div>
       ) : events.length === 0 ? (
-        <div className="border border-[#2F2F2F] bg-[#181818] p-10 text-center rounded-[4px]">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#E50914]">
-            EMPTY CATALOGUE
-          </p>
-          <h2 className="mt-2 text-2xl font-bold text-white">
+        <div className="border border-white/[0.08] bg-[#181818] p-10 text-center rounded-[4px]">
+          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-white">
             No upcoming events match your search
           </h2>
           <p className="mt-2 text-sm text-[#B3B3B3]">
@@ -146,13 +143,11 @@ export function EventDiscoveryDashboard() {
         </div>
       ) : isFiltered ? (
         <section className="flex flex-col gap-4">
-          <div className="flex items-center gap-3">
-            <h2 className="border-l-4 border-[#E50914] pl-3 text-xl font-bold uppercase tracking-wide text-white">
+          <div className="flex items-baseline gap-3 border-b border-white/[0.06] pb-3">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-white">
               Matching Results
             </h2>
-            <span className="border border-[#2F2F2F] bg-[#181818] px-2 py-0.5 font-mono text-xs tabular-nums text-[#B3B3B3] rounded-[2px]">
-              {String(events.length).padStart(2, '0')}
-            </span>
+            <span className="text-sm tabular-nums text-[#737373]">{events.length}</span>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {events.map((event) => (

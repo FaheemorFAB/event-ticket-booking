@@ -31,22 +31,18 @@ export default function HomePage() {
       <ShaderSpotlightBackdrop intensity="medium" />
 
       <section className="relative z-10 mx-auto flex max-w-7xl flex-col gap-10 px-6 py-16 sm:py-24">
-        <div className="max-w-3xl border border-[#2F2F2F] bg-[#181818]/90 p-8 backdrop-blur-md rounded-[4px] sm:p-10">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="border-l-4 border-[#E50914] pl-3 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-white">
-              STAGEPASS
-            </span>
-            <span className="border border-[#2F2F2F] bg-[#1F1F1F] px-2.5 py-1 font-mono text-[11px] uppercase tracking-widest text-[#B3B3B3] rounded-[2px]">
-              LIVE BOX OFFICE
-            </span>
+        <div className="max-w-3xl border border-white/10 bg-[#181818]/90 p-8 shadow-[0_28px_70px_rgba(0,0,0,0.65)] backdrop-blur-md rounded-[4px] sm:p-12">
+          <div className="flex items-center gap-2.5 text-sm font-semibold text-white">
+            <span className="inline-block h-4 w-1 bg-[#E50914]" aria-hidden="true" />
+            <span>STAGEPASS</span>
           </div>
 
-          <h1 className="mt-5 font-[family-name:var(--font-display)] text-5xl tracking-wide text-white sm:text-6xl">
-            FRONT-ROW ACCESS TO EVERY LIVE STAGE
+          <h1 className="mt-5 font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.02] tracking-tight text-white sm:text-6xl">
+            Front-row access to every live stage
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#B3B3B3]">
-            Discover upcoming concerts, technical summits, championship sports, and live theatre
-            productions with instant seat-locked reservations and verified ticket stubs.
+            Discover concerts, conferences, championship sports, and live theatre with instant seat
+            locks and flexible pre-show cancellation.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -71,24 +67,24 @@ export default function HomePage() {
             </Button>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-3 border-t border-[#2F2F2F] pt-6 sm:grid-cols-3">
-            <div className="border border-[#2F2F2F] bg-[#1F1F1F] p-4 rounded-[2px]">
-              <p className="font-mono text-[11px] uppercase tracking-widest text-[#E50914]">
-                01 // DISCOVERY
+          <div className="mt-10 grid grid-cols-1 gap-6 border-t border-white/10 pt-7 sm:grid-cols-3">
+            <div>
+              <p className="text-sm font-semibold text-white">Curated discovery</p>
+              <p className="mt-1 text-sm text-[#9E9E9E]">
+                Browse concerts, sports, conferences, and theatre in one place.
               </p>
-              <p className="mt-1 text-sm font-semibold text-white">Curated Category Rails</p>
             </div>
-            <div className="border border-[#2F2F2F] bg-[#1F1F1F] p-4 rounded-[2px]">
-              <p className="font-mono text-[11px] uppercase tracking-widest text-[#46D369]">
-                02 // ATOMIC LOCKS
+            <div>
+              <p className="text-sm font-semibold text-white">Locked availability</p>
+              <p className="mt-1 text-sm text-[#9E9E9E]">
+                Seats are held atomically at checkout with live inventory updates.
               </p>
-              <p className="mt-1 text-sm font-semibold text-white">Zero-Oversell Seat Engine</p>
             </div>
-            <div className="border border-[#2F2F2F] bg-[#1F1F1F] p-4 rounded-[2px]">
-              <p className="font-mono text-[11px] uppercase tracking-widest text-[#F5C518]">
-                03 // INSTANT STUBS
+            <div>
+              <p className="text-sm font-semibold text-white">Flexible cancellation</p>
+              <p className="mt-1 text-sm text-[#9E9E9E]">
+                Cancel bookings directly from your account any time before curtain rise.
               </p>
-              <p className="mt-1 text-sm font-semibold text-white">Pre-Start Flexible Cancel</p>
             </div>
           </div>
         </div>

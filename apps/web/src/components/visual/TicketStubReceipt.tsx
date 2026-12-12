@@ -46,8 +46,8 @@ export function TicketStubReceipt({ booking, onDone }: TicketStubReceiptProps) {
 
   return (
     <div ref={stubRef} className="flex flex-col gap-5">
-      <div className="overflow-hidden border border-white/15 border-l-4 border-l-[#46D369] bg-[#111111] rounded-[4px]">
-        <div className="relative flex items-center justify-between border-b border-dashed border-white/20 px-5 py-4">
+      <div className="overflow-hidden border border-white/15 bg-[#141414] rounded-[4px]">
+        <div className="relative flex items-center justify-between border-b border-white/10 px-5 py-4">
           <img
             src={artwork.src}
             alt=""
@@ -56,52 +56,43 @@ export function TicketStubReceipt({ booking, onDone }: TicketStubReceiptProps) {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#111111] via-[#111111]/85 to-[#111111]/80"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#141414] via-[#141414]/85 to-[#141414]/80"
           />
           <div className="relative z-10 flex items-center gap-2 text-[#46D369]">
             <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-            <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em]">
-              {booking.status.toUpperCase()}
+            <span className="text-sm font-semibold">
+              {booking.status === 'confirmed' ? 'Confirmed' : 'Cancelled'}
             </span>
           </div>
-          <span className="relative z-10 border border-white/20 bg-black/75 px-2 py-0.5 font-mono text-xs text-[#E5E5E5] rounded-[2px]">
-            {booking.event.eventCode}
+          <span className="relative z-10 text-xs text-[#D4D4D4]">
+            {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}
           </span>
         </div>
 
         <div className="p-5">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9E9E9E]">
-            ADMIT {booking.tickets} {booking.tickets === 1 ? 'GUEST' : 'GUESTS'}
-          </p>
-          <h3 className="mt-1 text-xl font-bold text-white">{booking.event.name}</h3>
-          <p className="mt-1 text-sm text-[#B3B3B3]">
-            {booking.event.venue} | {formatEventDateTime(booking.event.dateTime)}
+          <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-white">
+            {booking.event.name}
+          </h3>
+          <p className="mt-1.5 text-sm text-[#B3B3B3]">
+            {booking.event.venue} · {formatEventDateTime(booking.event.dateTime)}
           </p>
         </div>
 
-        <div className="grid grid-cols-12 items-end gap-3 border-t border-dashed border-white/20 bg-[#0D0D0D] px-5 py-4">
+        <div className="grid grid-cols-12 items-end gap-3 border-t border-white/10 bg-[#1A1A1A] px-5 py-4">
           <div className="col-span-6">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-[#9E9E9E]">
-              BOOKING SERIAL
-            </p>
-            <p className="mt-0.5 truncate font-mono text-xs text-white">{booking.id}</p>
+            <p className="text-xs text-[#9E9E9E]">Booking ID</p>
+            <p className="mt-0.5 truncate font-mono text-xs text-[#E5E5E5]">{booking.id}</p>
           </div>
           <div className="col-span-3 flex items-center justify-center" data-testid="ticket-barcode">
             <div className="flex h-7 items-stretch gap-[2px]" aria-hidden="true">
               {BARCODE_WIDTHS.map((w, index) => (
-                <span
-                  key={index}
-                  className="bg-white/75"
-                  style={{ width: `${w}px` }}
-                />
+                <span key={index} className="bg-white/75" style={{ width: `${w}px` }} />
               ))}
             </div>
           </div>
           <div className="col-span-3 text-right">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-[#9E9E9E]">
-              TOTAL PAID
-            </p>
-            <p className="mt-0.5 font-mono text-lg font-bold tabular-nums text-white">
+            <p className="text-xs text-[#9E9E9E]">Total paid</p>
+            <p className="mt-0.5 text-lg font-bold tabular-nums text-white">
               {formatCurrency(booking.totalPrice)}
             </p>
           </div>

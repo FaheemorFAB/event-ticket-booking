@@ -97,14 +97,15 @@ export function AdminStudioView() {
 
   return (
     <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-[#2F2F2F] pb-6 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#E50914]">
-            STAGEPASS OPERATIONS
-          </p>
-          <h1 className="mt-1 font-[family-name:var(--font-display)] text-4xl tracking-wider text-white">
-            ADMIN STUDIO
+          <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-white">
+            Admin Studio
           </h1>
+          <p className="mt-1.5 text-sm text-[#A3A3A3]">
+            {events.length} {events.length === 1 ? 'event' : 'events'} · {totalSeats} open seats ·{' '}
+            {soldOutCount} sold out
+          </p>
         </div>
 
         <Button
@@ -119,33 +120,6 @@ export function AdminStudioView() {
         >
           Add New Event
         </Button>
-      </div>
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="border border-[#2F2F2F] bg-[#181818] p-4 rounded-[2px]">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-[#B3B3B3]">
-            TOTAL EVENTS
-          </p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-white">
-            {events.length}
-          </p>
-        </div>
-        <div className="border border-[#2F2F2F] bg-[#181818] p-4 rounded-[2px]">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-[#B3B3B3]">
-            OPEN INVENTORY SEATS
-          </p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#46D369]">
-            {totalSeats}
-          </p>
-        </div>
-        <div className="border border-[#2F2F2F] bg-[#181818] p-4 rounded-[2px]">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-[#B3B3B3]">
-            SOLD OUT STAGES
-          </p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#E50914]">
-            {soldOutCount}
-          </p>
-        </div>
       </div>
 
       {error && (
@@ -169,10 +143,8 @@ export function AdminStudioView() {
           sx={{ bgcolor: '#1F1F1F', borderRadius: '4px' }}
         />
       ) : events.length === 0 ? (
-        <div className="border border-[#2F2F2F] bg-[#181818] p-10 text-center rounded-[4px]">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#B3B3B3]">
-            NO EVENTS CONFIGURED
-          </p>
+        <div className="border border-white/10 bg-[#181818] p-10 text-center rounded-[4px]">
+          <p className="text-base font-semibold text-white">No events configured</p>
           <p className="mt-2 text-sm text-[#B3B3B3]">
             Click &ldquo;Add New Event&rdquo; to publish your first live event.
           </p>
@@ -225,10 +197,8 @@ export function AdminStudioView() {
         }}
       >
         <DialogTitle className="border-b border-[#2F2F2F]">
-          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#E50914]">
-            REMOVE EVENT
-          </span>
-          <p className="mt-1 text-lg font-bold text-white">{deleteTarget?.name}</p>
+          <p className="text-xs text-[#E50914]">Delete event</p>
+          <p className="mt-0.5 text-lg font-bold text-white">{deleteTarget?.name}</p>
         </DialogTitle>
         <DialogContent className="flex flex-col gap-3 pt-4">
           {deleteError && (

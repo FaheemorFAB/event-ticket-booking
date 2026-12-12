@@ -26,15 +26,13 @@ export function EventRail({ title, events, onBook }: EventRailProps) {
   };
 
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <h2 className="border-l-4 border-[#E50914] pl-3 text-xl font-bold uppercase tracking-wide text-white">
+    <section className="flex flex-col gap-4">
+      <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+        <div className="flex items-baseline gap-3">
+          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-white">
             {title}
           </h2>
-          <span className="border border-[#2F2F2F] bg-[#181818] px-2 py-0.5 font-mono text-xs tabular-nums text-[#B3B3B3] rounded-[2px]">
-            {String(events.length).padStart(2, '0')}
-          </span>
+          <span className="text-sm tabular-nums text-[#737373]">{events.length}</span>
         </div>
 
         <div className="hidden items-center gap-1 sm:flex">

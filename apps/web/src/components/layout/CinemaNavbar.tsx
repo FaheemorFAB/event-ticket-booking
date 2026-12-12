@@ -32,12 +32,12 @@ export function CinemaNavbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#2F2F2F] bg-[#141414]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#141414]/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-8">
           <Link
             href="/"
-            className="flex items-center gap-3 border-l-4 border-[#E50914] pl-3 text-2xl font-bold tracking-[0.14em] text-white transition-opacity hover:opacity-90"
+            className="flex items-center gap-3 border-l-4 border-[#E50914] pl-3 font-[family-name:var(--font-display)] text-2xl font-bold tracking-[0.06em] text-white transition-opacity hover:opacity-90"
           >
             STAGEPASS
           </Link>
@@ -64,24 +64,25 @@ export function CinemaNavbar() {
           )}
         </div>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-4 md:flex">
           {user ? (
             <>
-              <div className="flex items-center gap-2.5 border border-[#2F2F2F] bg-[#181818] px-3 py-1.5 rounded-[2px]">
+              <div className="flex items-center gap-2 text-sm">
                 {user.role === 'admin' ? (
                   <ShieldCheck className="h-4 w-4 text-[#E50914]" aria-hidden="true" />
                 ) : (
                   <Ticket className="h-4 w-4 text-[#46D369]" aria-hidden="true" />
                 )}
-                <span className="text-sm font-medium text-white">{user.name}</span>
+                <span className="font-medium text-white">{user.name}</span>
+                <span aria-hidden="true" className="text-white/25">
+                  ·
+                </span>
                 <span
-                  className={`border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest rounded-[2px] ${
-                    user.role === 'admin'
-                      ? 'border-[#E50914] bg-[#E50914]/15 text-[#FFFFFF]'
-                      : 'border-[#46D369]/60 bg-[#46D369]/10 text-[#46D369]'
-                  }`}
+                  className={
+                    user.role === 'admin' ? 'font-medium text-[#E50914]' : 'text-[#9E9E9E]'
+                  }
                 >
-                  {user.role === 'admin' ? 'ADMIN' : 'PATRON'}
+                  {user.role === 'admin' ? 'Admin' : 'Patron'}
                 </span>
               </div>
 
@@ -186,8 +187,8 @@ export function CinemaNavbar() {
 
           {user ? (
             <div className="mt-4 border-t border-[#2F2F2F] pt-4">
-              <p className="text-xs font-mono uppercase tracking-wider text-[#B3B3B3]">
-                {user.role === 'admin' ? 'ADMIN' : 'PATRON'} // {user.email}
+              <p className="text-xs text-[#B3B3B3]">
+                {user.name} · {user.role === 'admin' ? 'Admin' : 'Patron'}
               </p>
               <Button
                 fullWidth

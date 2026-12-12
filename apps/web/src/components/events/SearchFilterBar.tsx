@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Button, Tab, Tabs, TextField } from '@mui/material';
 import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import type { EventSearchFilters } from '../../lib/api/eventsApi';
-import { EVENT_CATEGORIES, type EventCategory } from '../../types/api';
+import type { EventCategory } from '../../types/api';
 
 interface SearchFilterBarProps {
   onApplyFilters: (filters: EventSearchFilters) => void;
@@ -69,9 +69,9 @@ export function SearchFilterBar({
   return (
     <section
       aria-label="Event search and filters"
-      className="border border-white/[0.08] bg-[#161616] p-5 rounded-[4px]"
+      className="border border-white/10 bg-[#181818]/95 p-5 shadow-[0_12px_32px_rgba(0,0,0,0.35)] rounded-[4px]"
     >
-      <div className="mb-4 border-b border-[#2F2F2F] overflow-x-auto">
+      <div className="mb-4 flex items-center justify-between gap-4 border-b border-[#2F2F2F] overflow-x-auto">
         <Tabs
           value={category}
           onChange={handleCategoryChange}
@@ -80,10 +80,11 @@ export function SearchFilterBar({
           slotProps={{ indicator: { sx: { backgroundColor: '#E50914', height: 3 } } }}
           aria-label="Filter by event category"
         >
-          <Tab value="all" label="All Categories" />
-          {EVENT_CATEGORIES.map((cat) => (
-            <Tab key={cat} value={cat} label={cat} />
-          ))}
+          <Tab value="all" label="All events" />
+          <Tab value="concert" label="Concerts" />
+          <Tab value="conference" label="Conferences" />
+          <Tab value="sports" label="Sports" />
+          <Tab value="theatre" label="Theatre" />
         </Tabs>
       </div>
 

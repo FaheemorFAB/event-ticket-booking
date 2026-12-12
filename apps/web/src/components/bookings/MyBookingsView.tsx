@@ -56,33 +56,15 @@ export function MyBookingsView({ nowMs }: MyBookingsViewProps) {
 
   return (
     <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-[#2F2F2F] pb-6 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#E50914]">
-            STAGEPASS LEDGER
-          </p>
-          <h1 className="mt-1 font-[family-name:var(--font-display)] text-4xl tracking-wider text-white">
-            MY BOOKINGS
+          <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-white">
+            My Bookings
           </h1>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div className="border border-[#2F2F2F] bg-[#181818] px-4 py-2.5 rounded-[2px]">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-[#B3B3B3]">
-              ACTIVE BOOKINGS
-            </p>
-            <p className="mt-0.5 font-mono text-xl font-bold tabular-nums text-[#46D369]">
-              {confirmedCount}
-            </p>
-          </div>
-          <div className="border border-[#2F2F2F] bg-[#181818] px-4 py-2.5 rounded-[2px]">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-[#B3B3B3]">
-              ACTIVE PASSES
-            </p>
-            <p className="mt-0.5 font-mono text-xl font-bold tabular-nums text-white">
-              {totalTickets}
-            </p>
-          </div>
+          <p className="mt-1.5 text-sm text-[#A3A3A3]">
+            {confirmedCount} active {confirmedCount === 1 ? 'reservation' : 'reservations'} ·{' '}
+            {totalTickets} {totalTickets === 1 ? 'ticket' : 'tickets'}
+          </p>
         </div>
       </div>
 
@@ -112,13 +94,12 @@ export function MyBookingsView({ nowMs }: MyBookingsViewProps) {
           ))}
         </div>
       ) : bookings.length === 0 ? (
-        <div className="border border-[#2F2F2F] bg-[#181818] p-10 text-center rounded-[4px]">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#E50914]">
-            NO RESERVATIONS YET
-          </p>
-          <h2 className="mt-2 text-2xl font-bold text-white">Your pass wallet is empty</h2>
+        <div className="border border-white/10 bg-[#181818] p-10 text-center rounded-[4px]">
+          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-white">
+            No reservations yet
+          </h2>
           <p className="mt-2 text-sm text-[#B3B3B3]">
-            Explore upcoming concerts, summits, sports, and theatre events to claim seats.
+            Explore upcoming concerts, summits, sports, and theatre events to reserve seats.
           </p>
           <Button
             component={Link}

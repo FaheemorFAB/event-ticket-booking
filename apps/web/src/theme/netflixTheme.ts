@@ -42,19 +42,21 @@ export const netflixTheme = createTheme({
     borderRadius: ZERO_PILL_RADIUS_PX
   },
   typography: {
-    fontFamily: 'var(--font-sans), Inter, system-ui, -apple-system, sans-serif',
+    fontFamily: 'var(--font-sans), system-ui, -apple-system, sans-serif',
     h1: {
       fontFamily: 'var(--font-display), var(--font-sans), sans-serif',
-      letterSpacing: '0.03em'
+      fontWeight: 700,
+      letterSpacing: '-0.025em'
     },
     h2: {
       fontFamily: 'var(--font-display), var(--font-sans), sans-serif',
-      letterSpacing: '0.02em'
+      fontWeight: 700,
+      letterSpacing: '-0.015em'
     },
     button: {
       textTransform: 'none',
-      fontWeight: 600,
-      letterSpacing: '0.02em'
+      fontWeight: 700,
+      letterSpacing: '0.01em'
     }
   },
   components: {
@@ -100,9 +102,9 @@ export const netflixTheme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 0,
-          textTransform: 'uppercase',
+          textTransform: 'none',
           fontWeight: 600,
-          letterSpacing: '0.08em'
+          letterSpacing: '0'
         }
       }
     },
