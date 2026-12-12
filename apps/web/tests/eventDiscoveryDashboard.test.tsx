@@ -89,7 +89,7 @@ describe('EventDiscoveryDashboard', () => {
     const { container } = renderDashboard();
 
     expect(await screen.findAllByText('Midnight Neon Symphony')).not.toHaveLength(0);
-    expect(screen.getByText('Systems Craft Summit')).toBeInTheDocument();
+    expect(screen.getAllByText('Systems Craft Summit')).not.toHaveLength(0);
     expect(container.innerHTML).not.toContain('rounded-full');
 
     await userEvent.type(screen.getByLabelText(/search events/i), 'Nonexistent');

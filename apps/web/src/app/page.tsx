@@ -2,13 +2,29 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Button } from '@mui/material';
-import { ArrowRight, ShieldCheck, Ticket } from 'lucide-react';
+import { Button, CircularProgress } from '@mui/material';
+import { ArrowRight } from 'lucide-react';
+import { EventDiscoveryDashboard } from '../components/events/EventDiscoveryDashboard';
 import { ShaderSpotlightBackdrop } from '../components/visual/ShaderSpotlightBackdrop';
 import { useOptionalAuth } from '../context/AuthContext';
 
 export default function HomePage() {
   const { user, isLoading } = useOptionalAuth();
+
+  if (isLoading) {
+    return (
+      <main className="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center gap-4 bg-[#141414]">
+        <CircularProgress size={32} sx={{ color: '#E50914' }} />
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#B3B3B3]">
+          LOADING STAGEPASS BOX OFFICE
+        </p>
+      </main>
+    );
+  }
+
+  if (user) {
+    return <EventDiscoveryDashboard />;
+  }
 
   return (
     <main className="relative min-h-[calc(100vh-4rem)] overflow-hidden bg-[#141414] text-white">
@@ -34,54 +50,25 @@ export default function HomePage() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            {!isLoading && user ? (
-              <>
-                <Button
-                  component={Link}
-                  href="/bookings"
-                  variant="contained"
-                  color="primary"
-                  size="large"
-                  startIcon={<Ticket className="h-4 w-4" />}
-                >
-                  My Bookings
-                </Button>
-                {user.role === 'admin' && (
-                  <Button
-                    component={Link}
-                    href="/admin"
-                    variant="outlined"
-                    size="large"
-                    startIcon={<ShieldCheck className="h-4 w-4" />}
-                    sx={{ borderColor: '#3A3A3A', color: '#FFFFFF' }}
-                  >
-                    Open Admin Studio
-                  </Button>
-                )}
-              </>
-            ) : (
-              <>
-                <Button
-                  component={Link}
-                  href="/login"
-                  variant="contained"
-                  color="primary"
-                  size="large"
-                  endIcon={<ArrowRight className="h-4 w-4" />}
-                >
-                  Sign In to Browse Events
-                </Button>
-                <Button
-                  component={Link}
-                  href="/register"
-                  variant="outlined"
-                  size="large"
-                  sx={{ borderColor: '#3A3A3A', color: '#FFFFFF' }}
-                >
-                  Create Account
-                </Button>
-              </>
-            )}
+            <Button
+              component={Link}
+              href="/login"
+              variant="contained"
+              color="primary"
+              size="large"
+              endIcon={<ArrowRight className="h-4 w-4" />}
+            >
+              Sign In to Browse Events
+            </Button>
+            <Button
+              component={Link}
+              href="/register"
+              variant="outlined"
+              size="large"
+              sx={{ borderColor: '#3A3A3A', color: '#FFFFFF' }}
+            >
+              Create Account
+            </Button>
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-3 border-t border-[#2F2F2F] pt-6 sm:grid-cols-3">

@@ -78,13 +78,13 @@ describe('BookingModal & TicketStubReceipt', () => {
 
     const { container } = renderModal(sampleEvent, onBooked);
 
-    expect(screen.getByText(/\$49\.99/)).toBeInTheDocument();
+    expect(screen.getByTestId('booking-total-due')).toHaveTextContent('$49.99');
     await userEvent.click(screen.getByRole('button', { name: /increase tickets/i }));
-    expect(screen.getByText(/\$99\.98/)).toBeInTheDocument();
+    expect(screen.getByTestId('booking-total-due')).toHaveTextContent('$99.98');
 
     await userEvent.click(screen.getByRole('button', { name: /confirm booking/i }));
 
-    await waitFor(() => expect(screen.getByText(/CONFIRMED/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/^CONFIRMED$/)).toBeInTheDocument());
     expect(screen.getByText(/bkg-999/i)).toBeInTheDocument();
     expect(onBooked).toHaveBeenCalledTimes(1);
     expect(container.innerHTML).not.toContain('rounded-full');
