@@ -100,4 +100,71 @@ describe('EventDiscoveryDashboard', () => {
     );
     expect(String(fetchMock.mock.calls[1]?.[0])).toContain('/api/events/search?');
   });
+
+  it('toggles date & price filters, resets cleanly, and updates seat counts live after booking', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ events: sampleEvents, meta: { total: 2, limit: 50, offset: 0 } })
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          events: [sampleEvents[0]],
+          meta: { total: 1, limit: 50, offset: 0 }
+        })
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ events: sampleEvents, meta: { total: 2, limit: 50, offset: 0 } })
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 201,
+        json: async () => ({
+          booking: {
+            id: 'bkg-live-1',
+            userId: 'u-1',
+            eventId: 'evt-1',
+            tickets: 1,
+            totalPrice: 75,
+            status: 'confirmed',
+            bookedAt: '2027-01-01T10:00:00.000Z',
+            cancelledAt: null,
+            event: sampleEvents[0]
+          },
+          event: { ...sampleEvents[0], seatsAvailable: 9 }
+        })
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderDashboard();
+    expect(await screen.findAllByText('Midnight Neon Symphony')).not.toHaveLength(0);
+
+    await userEvent.click(screen.getByRole('button', { name: /date & price/i }));
+    await userEvent.type(screen.getByLabelText(/min price/i), '50');
+    await userEvent.click(screen.getByRole('tab', { name: /concert/i }));
+
+    await waitFor(() =>
+      expect(String(fetchMock.mock.calls[1]?.[0])).toContain('category=concert')
+    );
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain('minPrice=50');
+
+    await userEvent.click(screen.getByRole('button', { name: /^reset$/i }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+
+    const bookButtons = await screen.findAllByRole('button', {
+      name: /book midnight neon symphony/i
+    });
+    await userEvent.click(bookButtons[0]!);
+    await userEvent.click(await screen.findByRole('button', { name: /confirm booking/i }));
+    await waitFor(() => expect(screen.getByText(/^CONFIRMED$/)).toBeInTheDocument());
+
+    await userEvent.click(screen.getByRole('button', { name: /done/i }));
+    await waitFor(() => expect(screen.getAllByText(/9 SEATS LEFT/i)).not.toHaveLength(0));
+  });
 });
