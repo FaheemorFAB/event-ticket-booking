@@ -1,6 +1,7 @@
 import { Router, type RequestHandler } from 'express';
 import {
   addSeatsSchema,
+  bookTicketsSchema,
   createEventSchema,
   listEventsQuerySchema,
   searchEventsQuerySchema,
@@ -15,17 +16,23 @@ import {
   validateParams,
   validateQuery
 } from '../middleware/validateMiddleware.js';
+import type { BookingService } from '../services/bookingService.js';
 import type { EventService } from '../services/eventService.js';
 
 export interface EventRouterDeps {
   eventService: EventService;
+  bookingService?: BookingService;
   requireAuth: RequestHandler;
 }
 
 /**
- * Protected /api/events routes with Admin-only mutation guards and chronological/filtered reads.
+ * Protected /api/events routes with Admin-only mutation guards, search, and ticket booking.
  */
-export function createEventRouter({ eventService, requireAuth }: EventRouterDeps): Router {
+export function createEventRouter({
+  eventService,
+  bookingService,
+  requireAuth
+}: EventRouterDeps): Router {
   const router = Router();
 
   router.use(requireAuth);
@@ -117,6 +124,23 @@ export function createEventRouter({ eventService, requireAuth }: EventRouterDeps
       }
     }
   );
+
+  if (bookingService) {
+    router.post(
+      '/:id/book',
+      validateParams(uuidParamSchema),
+      validateBody(bookTicketsSchema),
+      async (req, res, next) => {
+        try {
+          const { id } = req.validatedParams as { id: string };
+          const result = await bookingService.bookTickets(req.user!.id, id, req.body.tickets);
+          res.status(201).json(result);
+        } catch (error) {
+          next(error);
+        }
+      }
+    );
+  }
 
   return router;
 }

@@ -133,6 +133,17 @@ export const addSeatsSchema = z.object({
     .max(1_000_000, 'seats exceeds allowed limit')
 });
 
+export const bookTicketsSchema = z.object({
+  tickets: z
+    .number({
+      required_error: 'tickets is required',
+      invalid_type_error: 'tickets must be a whole integer'
+    })
+    .int('tickets must be a whole integer')
+    .min(1, 'tickets must be at least 1')
+    .max(1_000_000, 'tickets exceeds allowed limit')
+});
+
 export const listEventsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(50),
   offset: z.coerce.number().int().min(0).default(0),
@@ -180,5 +191,6 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type AddSeatsInput = z.infer<typeof addSeatsSchema>;
+export type BookTicketsInput = z.infer<typeof bookTicketsSchema>;
 export type ListEventsQuery = z.infer<typeof listEventsQuerySchema>;
 export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;
