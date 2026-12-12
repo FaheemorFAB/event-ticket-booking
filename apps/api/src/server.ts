@@ -1,13 +1,46 @@
 import { createApp } from './app.js';
 import { checkDatabaseHealth, createDatabasePool } from './config/database.js';
 import { loadEnv } from './config/env.js';
+import { createSupabaseClients } from './config/supabase.js';
+import type { IAuthGateway } from './domain/authGateway.js';
+import { createAuthMiddleware } from './middleware/authMiddleware.js';
+import { PostgresUserRepository } from './repositories/userRepository.js';
+import { AuthService } from './services/authService.js';
+import { SupabaseAuthGateway } from './services/supabaseAuthGateway.js';
+import { SupabaseJwtVerifier } from './services/supabaseJwtVerifier.js';
 
 const env = loadEnv();
 const pool = createDatabasePool(env.DATABASE_URL, env.DATABASE_SSL);
+const userRepository = new PostgresUserRepository(pool);
+
+const lazyAuthGateway: IAuthGateway = {
+  registerUser(input) {
+    const { anonClient, adminClient } = createSupabaseClients(env);
+    return new SupabaseAuthGateway(anonClient, adminClient).registerUser(input);
+  },
+  loginUser(input) {
+    const { anonClient, adminClient } = createSupabaseClients(env);
+    return new SupabaseAuthGateway(anonClient, adminClient).loginUser(input);
+  },
+  deleteAuthUser(authUserId) {
+    const { anonClient, adminClient } = createSupabaseClients(env);
+    return new SupabaseAuthGateway(anonClient, adminClient).deleteAuthUser(authUserId);
+  }
+};
+
+const tokenVerifier = new SupabaseJwtVerifier({
+  supabaseUrl: env.SUPABASE_URL,
+  jwtSecret: env.SUPABASE_JWT_SECRET
+});
+
+const authService = new AuthService(lazyAuthGateway, userRepository);
+const requireAuth = createAuthMiddleware({ tokenVerifier, userRepository });
 
 const app = createApp({
   checkDatabaseHealth: () => checkDatabaseHealth(pool),
-  corsOrigin: env.CORS_ORIGIN
+  corsOrigin: env.CORS_ORIGIN,
+  authService,
+  requireAuth
 });
 
 const server = app.listen(env.PORT, () => {
