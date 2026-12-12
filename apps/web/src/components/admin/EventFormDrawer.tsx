@@ -135,14 +135,9 @@ export function EventFormDrawer({
       }}
     >
       <div className="flex items-center justify-between border-b border-[#2F2F2F] px-6 py-4">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#E50914]">
-            {editingEvent ? 'UPDATE PRODUCTION' : 'NEW PRODUCTION'}
-          </p>
-          <h2 className="mt-0.5 text-lg font-bold text-white">
-            {editingEvent ? 'Edit Event Details' : 'Create Upcoming Event'}
-          </h2>
-        </div>
+        <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-white">
+          {editingEvent ? 'Edit Event' : 'Create Event'}
+        </h2>
         <IconButton
           aria-label="Close event form"
           onClick={onClose}

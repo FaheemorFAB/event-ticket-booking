@@ -77,10 +77,8 @@ export function AddSeatsDialog({
       }}
     >
       <DialogTitle className="border-b border-[#2F2F2F]">
-        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#E50914]">
-          INVENTORY TOP-UP
-        </span>
-        <p className="mt-1 text-lg font-bold text-white">{event.name}</p>
+        <p className="text-xs text-[#9E9E9E]">Add seats</p>
+        <p className="mt-0.5 text-lg font-bold text-white">{event.name}</p>
       </DialogTitle>
 
       <DialogContent className="flex flex-col gap-4 pt-4">
@@ -90,8 +88,8 @@ export function AddSeatsDialog({
           </Alert>
         )}
 
-        <p className="text-xs font-mono text-[#B3B3B3]">
-          CURRENT SEATS AVAILABLE: <strong className="text-white">{event.seatsAvailable}</strong>
+        <p className="text-sm text-[#B3B3B3]">
+          Current seats available: <strong className="text-white">{event.seatsAvailable}</strong>
         </p>
 
         <div className="grid grid-cols-2 gap-2">

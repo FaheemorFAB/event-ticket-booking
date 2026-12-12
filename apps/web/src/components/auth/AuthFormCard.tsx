@@ -114,9 +114,9 @@ export function AuthFormCard({ initialMode = 'login', onSuccess }: AuthFormCardP
   return (
     <div
       ref={cardRef}
-      className="w-full max-w-md border border-[#2F2F2F] bg-[#181818]/95 p-7 shadow-2xl backdrop-blur-md rounded-[4px]"
+      className="w-full max-w-md border border-white/10 bg-[#181818]/95 p-7 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-md rounded-[4px]"
     >
-      <div className="mb-5 border-b border-[#2F2F2F]">
+      <div className="mb-5 border-b border-white/10">
         <Tabs
           value={mode}
           onChange={handleTabChange}
@@ -127,15 +127,6 @@ export function AuthFormCard({ initialMode = 'login', onSuccess }: AuthFormCardP
           <Tab value="login" label="Sign In" />
           <Tab value="register" label="Create Account" />
         </Tabs>
-      </div>
-
-      <div className="mb-5">
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#E50914]">
-          {mode === 'login' ? 'MEMBER ACCESS' : 'NEW STAGEPASS MEMBERSHIP'}
-        </p>
-        <h2 className="mt-1 text-2xl font-bold tracking-tight text-white">
-          {mode === 'login' ? 'Enter the Box Office' : 'Reserve Your Front Row'}
-        </h2>
       </div>
 
       {errorMessage && (

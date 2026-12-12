@@ -63,10 +63,7 @@ export function CancelConfirmDialog({
       }}
     >
       <DialogTitle className="border-b border-[#2F2F2F]">
-        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#E50914]">
-          RELEASE SEATS
-        </span>
-        <p className="mt-1 text-lg font-bold text-white">Cancel This Reservation?</p>
+        <p className="text-lg font-bold text-white">Cancel this reservation?</p>
       </DialogTitle>
 
       <DialogContent className="flex flex-col gap-3 pt-4">

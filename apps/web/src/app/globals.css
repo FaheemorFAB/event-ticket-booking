@@ -6,9 +6,12 @@
   --bg-surface: #181818;
   --bg-card: #1f1f1f;
   --border-subtle: #2f2f2f;
+  --border-hairline: rgba(255, 255, 255, 0.1);
   --brand-crimson: #e50914;
   --brand-crimson-hover: #f6121d;
   --brand-crimson-pressed: #b20710;
+  --ticket-stock: #f5f2ec;
+  --ticket-ink: #121212;
   --text-primary: #ffffff;
   --text-secondary: #b3b3b3;
   --status-available: #46d369;
@@ -20,6 +23,11 @@
   * {
     box-sizing: border-box;
   }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-crimson);
+    outline-offset: 3px;
+  }
 }
 
 html,
@@ -29,5 +37,16 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
+  -webkit-font-smoothing: antialiased;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

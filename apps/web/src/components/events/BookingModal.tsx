@@ -18,11 +18,9 @@ interface BookingModalProps {
   onBookingConfirmed: (result: BookingActionResponse) => void;
 }
 
-const MAX_RENDERED_PASS_TOKENS = 6;
-
 /**
- * Cinema-styled ticket selection dialog displaying event key-art, live rectangular
- * admission pass tokens, bounded quantity stepper, and real-time total pricing.
+ * Cinema-styled ticket selection dialog displaying event key-art, bounded quantity stepper,
+ * transparent itemized subtotal, and real-time total pricing.
  */
 export function BookingModal({
   event,
@@ -47,8 +45,6 @@ export function BookingModal({
   const maxSeats = Math.max(1, event.seatsAvailable);
   const totalPrice = Number((event.ticketPrice * tickets).toFixed(2));
   const artwork = getEventArtwork(event.category);
-  const visibleTokens = Math.min(tickets, MAX_RENDERED_PASS_TOKENS);
-  const overflowCount = Math.max(0, tickets - MAX_RENDERED_PASS_TOKENS);
 
   const handleConfirm = async () => {
     if (!token) {
@@ -94,10 +90,12 @@ export function BookingModal({
     >
       <DialogTitle className="flex items-center justify-between border-b border-white/[0.08] bg-[#121212] px-6 py-4">
         <div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#E50914]">
-            {confirmedBooking ? 'RESERVATION CONFIRMED' : 'STAGEPASS BOX OFFICE // SELECT TICKETS'}
-          </span>
-          <p className="mt-0.5 text-lg font-bold text-white">{event.name}</p>
+          <p className="text-xs font-medium text-[#9E9E9E]">
+            {confirmedBooking ? 'Booking confirmation' : 'Select tickets'}
+          </p>
+          <p className="mt-0.5 font-[family-name:var(--font-display)] text-xl font-bold text-white">
+            {event.name}
+          </p>
         </div>
         <IconButton
           aria-label="Close booking dialog"
@@ -113,7 +111,7 @@ export function BookingModal({
           <TicketStubReceipt booking={confirmedBooking} onDone={onClose} />
         ) : (
           <div className="flex flex-col gap-5 pt-2">
-            <div className="relative overflow-hidden border border-white/[0.08] bg-[#101010] rounded-[2px]">
+            <div className="relative overflow-hidden border border-white/[0.08] bg-[#101010] rounded-[4px]">
               <img
                 src={artwork.src}
                 alt=""
@@ -126,22 +124,18 @@ export function BookingModal({
               />
               <div className="relative z-10 grid grid-cols-2 gap-3 p-4">
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-widest text-[#9E9E9E]">
-                    VENUE &amp; SCHEDULE
-                  </p>
+                  <p className="text-xs text-[#9E9E9E]">Venue &amp; date</p>
                   <p className="mt-1 text-sm font-medium text-white">{event.venue}</p>
-                  <p className="mt-0.5 font-mono text-xs text-[#D4D4D4]">
+                  <p className="mt-0.5 text-xs text-[#D4D4D4]">
                     {formatEventDateTime(event.dateTime)}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-mono text-[10px] uppercase tracking-widest text-[#9E9E9E]">
-                    UNIT PRICE // AVAILABLE
-                  </p>
-                  <p className="mt-1 font-mono text-base font-bold tabular-nums text-white">
+                  <p className="text-xs text-[#9E9E9E]">Per ticket</p>
+                  <p className="mt-1 text-base font-bold tabular-nums text-white">
                     {formatCurrency(event.ticketPrice)}
                   </p>
-                  <p className="mt-0.5 font-mono text-xs text-[#46D369]">
+                  <p className="mt-0.5 text-xs text-[#46D369]">
                     {event.seatsAvailable} seats left
                   </p>
                 </div>
@@ -158,11 +152,11 @@ export function BookingModal({
               </Alert>
             )}
 
-            <div className="flex flex-col gap-3 border border-white/[0.08] bg-[#1B1B1B] p-4 rounded-[2px]">
+            <div className="flex flex-col gap-3 border border-white/[0.08] bg-[#1B1B1B] p-4 rounded-[4px]">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-semibold text-white">Ticket Quantity</p>
-                  <p className="text-xs text-[#9E9E9E]">Whole passes (max {maxSeats})</p>
+                  <p className="text-sm font-semibold text-white">Ticket quantity</p>
+                  <p className="text-xs text-[#9E9E9E]">Up to {maxSeats} seats remaining</p>
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -177,7 +171,7 @@ export function BookingModal({
 
                   <span
                     data-testid="ticket-count"
-                    className="w-8 text-center font-mono text-lg font-bold tabular-nums text-white"
+                    className="w-8 text-center text-lg font-bold tabular-nums text-white"
                   >
                     {tickets}
                   </span>
@@ -195,32 +189,23 @@ export function BookingModal({
 
               <div
                 data-testid="pass-strip"
-                className="flex flex-wrap items-center gap-1.5 border-t border-dashed border-white/10 pt-3"
+                className="flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs text-[#B3B3B3]"
               >
-                {Array.from({ length: visibleTokens }, (_, idx) => (
-                  <span
-                    key={idx}
-                    className="border border-[#E50914]/60 bg-[#E50914]/15 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-widest text-white rounded-[2px]"
-                  >
-                    PASS {String(idx + 1).padStart(2, '0')}
-                  </span>
-                ))}
-                {overflowCount > 0 && (
-                  <span className="border border-white/15 bg-[#121212] px-2 py-0.5 font-mono text-[10px] text-[#B3B3B3] rounded-[2px]">
-                    +{overflowCount} MORE
-                  </span>
-                )}
+                <span>
+                  {tickets} × {formatCurrency(event.ticketPrice)}
+                </span>
+                <span className="tabular-nums font-medium text-white">
+                  {tickets === 1 ? '1 guest' : `${tickets} guests`}
+                </span>
               </div>
             </div>
 
             <div className="flex items-center justify-between border-t border-white/[0.08] pt-4">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-[#9E9E9E]">
-                  TOTAL DUE
-                </p>
+                <p className="text-xs text-[#9E9E9E]">Total</p>
                 <p
                   data-testid="booking-total-due"
-                  className="font-mono text-2xl font-bold tabular-nums text-white"
+                  className="text-2xl font-bold tabular-nums text-white"
                 >
                   {formatCurrency(totalPrice)}
                 </p>

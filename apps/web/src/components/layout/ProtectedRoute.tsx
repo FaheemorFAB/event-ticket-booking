@@ -28,9 +28,7 @@ export function ProtectedRoute({ children, requireAdmin = false }: ProtectedRout
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 bg-[#141414]">
         <CircularProgress size={32} sx={{ color: '#E50914' }} />
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#B3B3B3]">
-          VERIFYING STAGEPASS SESSION
-        </p>
+        <p className="text-sm text-[#B3B3B3]">Verifying StagePass session...</p>
       </div>
     );
   }
@@ -41,12 +39,14 @@ export function ProtectedRoute({ children, requireAdmin = false }: ProtectedRout
 
   if (requireAdmin && user.role !== 'admin') {
     return (
-      <div className="mx-auto my-20 max-w-lg border border-[#E50914]/50 bg-[#181818] p-8 rounded-[4px]">
-        <div className="flex items-center gap-3 text-[#E50914]">
-          <ShieldAlert className="h-6 w-6" aria-hidden="true" />
-          <span className="font-mono text-xs uppercase tracking-[0.2em]">403 // ACCESS RESTRICTED</span>
+      <div className="mx-auto my-20 max-w-lg border border-white/10 bg-[#181818] p-8 rounded-[4px]">
+        <div className="flex items-center gap-2.5 text-sm font-medium text-[#E50914]">
+          <ShieldAlert className="h-5 w-5" aria-hidden="true" />
+          <span>Access restricted</span>
         </div>
-        <h1 className="mt-3 text-2xl font-bold text-white">Administrator Privileges Required</h1>
+        <h1 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold text-white">
+          Administrator Privileges Required
+        </h1>
         <p className="mt-2 text-sm text-[#B3B3B3]">
           This studio console is reserved for StagePass event administrators.
         </p>

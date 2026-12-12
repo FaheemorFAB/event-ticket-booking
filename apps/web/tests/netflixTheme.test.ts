@@ -7,6 +7,8 @@ describe('Netflix Cinema Theme Tokens & Zero-Pill Invariant', () => {
     expect(netflixTheme.palette.primary.main).toBe('#E50914');
     expect(netflixTheme.palette.background.default).toBe('#141414');
     expect(netflixTheme.palette.background.paper).toBe('#181818');
+    expect(netflixTheme.typography.h1).toMatchObject({ fontWeight: 700 });
+    expect(netflixTheme.typography.button).toMatchObject({ textTransform: 'none', fontWeight: 700 });
   });
 
   it('enforces sharp rectangular geometry and forbids pill radii', () => {

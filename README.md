@@ -230,18 +230,18 @@ npm run build
 NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost npm run test:e2e --workspace=apps/web
 ```
 
-### Observed Test Results (After Final Code Edit `6ba56c1`)
+### Observed Test Results
 
 | Check / Workspace | Result | Coverage / Scope Notes |
 | --- | --- | --- |
 | **Backend (`apps/api` Vitest)** | **23 passed \| 3 skipped (26) files**<br>**76 passed \| 3 skipped (79) tests** | **95.15% Stmts \| 83.87% Branch \| 93.26% Funcs \| 95.15% Lines**. Includes Netlify serverless Express runtime tests; the 3 skipped DB suites (`bookingRepository.int.test.ts`, `eventRepository.int.test.ts`, `userRepository.int.test.ts`) run against live `postgres:16-alpine` in GitHub Actions CI. |
-| **Frontend (`apps/web` Vitest + RTL)** | **16 passed (16) files**<br>**37 passed (37) tests** | **88.9% Stmts \| 83.62% Branch \| 78.22% Funcs \| 88.9% Lines**. Covers cinema key-art registry (`artwork.ts`), Netflix theme invariants, API client/error handling, AuthContext, CinemaNavbar, ProtectedRoute, EventDiscoveryDashboard, SearchFilterBar, BookingModal pass strip, TicketStubReceipt barcode, MyBookingsView, and AdminStudioView. |
-| **Browser E2E (`apps/web` Playwright)** | **2 passed (7.9s)** | Runs headless Google Chrome against production `next start` with stateful `/api/**` harness. Verifies patron login -> booking -> stub -> cancellation, mobile (`390x844`) & desktop (`1440x900`) Admin CRUD + seat replenishment, `#filter-search` height `>= 36px`, and zero `rounded-full` pills across rendered DOM. |
-| **Netlify Bundle Check (`esbuild`)** | **Passed (exit 0, 78ms)** | Bundles `netlify/functions/api.mts` cleanly with `pg-native` marked external. |
+| **Frontend (`apps/web` Vitest + RTL)** | **16 passed (16) files**<br>**37 passed (37) tests** | **88.68% Stmts \| 83.29% Branch \| 78.22% Funcs \| 88.68% Lines**. Covers cinema key-art registry (`artwork.ts`), Netflix theme/typography invariants, API client/error handling, AuthContext, CinemaNavbar, ProtectedRoute, HeroBillboard, EventCard, EventDiscoveryDashboard, SearchFilterBar, BookingModal, TicketStubReceipt barcode, MyBookingsView, and AdminStudioView. |
+| **Browser E2E (`apps/web` Playwright)** | **2 passed (9.9s)** | Runs headless Google Chrome against production `next start` with stateful `/api/**` harness. Verifies patron login -> booking -> stub -> cancellation, mobile (`390x844`) & desktop (`1440x900`) Admin CRUD + seat replenishment, `#filter-search` height `>= 36px`, and zero `rounded-full` pills across rendered DOM. |
+| **Netlify Bundle Check (`esbuild`)** | **Passed (exit 0, 87ms)** | Bundles `netlify/functions/api.mts` cleanly with `pg-native` marked external. |
 | **Typecheck (`tsc --noEmit` & `next typegen`)** | **Passed (exit 0)** | Zero TypeScript errors across `apps/api` and `apps/web`. |
 | **Lint (`eslint`)** | **Passed (exit 0)** | Clean ESLint pass across both workspaces. |
 | **Production Build (`tsc` & `next build`)** | **Passed (exit 0)** | Compiled `apps/api/dist` and all Next.js App Router pages (`/`, `/admin`, `/bookings`, `/login`, `/register`). |
-| **CI PostgreSQL 16 Pipeline** | **Passing on PRs #1–#8** | Runs `npm run db:migrate`, `typecheck`, `lint`, `test:coverage` (including parallel concurrency booking/cancellation Postgres integration tests), and `build`. |
+| **CI PostgreSQL 16 Pipeline** | **Passing on PRs #1–#10** | Runs `npm run db:migrate`, `typecheck`, `lint`, `test:coverage` (including parallel concurrency booking/cancellation Postgres integration tests), and `build`. |
 
 ### Sprint-by-Sprint TDD History
 - **PR #1 (`feat/sprint-0-foundation`):** Monorepo workspaces, CI Postgres 16 pipeline, Express error framework, migrations & RLS hardening, Next.js base shell.
@@ -252,7 +252,8 @@ NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost npm run test:e2e --wor
 - **PR #6 (`feat/sprint-5-web-events-booking`):** GSAP `HeroBillboard`, multi-filter `SearchFilterBar`, `EventRail`/`EventCard`, `BookingModal`, and `TicketStubReceipt`.
 - **PR #7 (`feat/sprint-6-web-bookings-admin`):** `MyBookingsView` ledger & cancellation modal, `AdminStudioView` drawer/table/seat replenishment, and Playwright Chrome E2E suite.
 - **PR #8 (`docs/sprint-7-deliverables`):** Input box-sizing CSS layer fix (`@layer base` + `content-box`), Chrome visual verification screenshots, comprehensive `README.md`, and unedited `prompts/` history export.
-- **Cinema Redesign & Netlify Adapter (`feat/cinema-ui-netlify`):** Bespoke dark cinema key-art assets (`apps/web/public/images/`), widescreen hero/card/ledger/admin visual elevation, tactile ticket pass strip & barcode stub, shared `runtime.ts`, `netlify/functions/api.mts`, and `netlify.toml`.
+- **PR #9–#10 (`feat/cinema-ui-netlify`, `fix/netlify-build-devdeps`):** Bespoke dark cinema key-art assets (`apps/web/public/images/`), shared `runtime.ts`, `netlify/functions/api.mts`, and `netlify.toml` (`NPM_FLAGS = "--include=dev"`).
+- **Editorial UI Redesign (`feat/awwwards-netflix-ticket-ui`):** Full human-centered visual overhaul across every screen pairing Netflix obsidian cinema staging (`#141414`/`#E50914`), `Bricolage_Grotesque` + `Instrument_Sans` typography, unobstructed 16:9 event photography, clean DICE/MUBI-inspired card hierarchy without internal codes or micro-badges, refined booking modal & confirmation receipt, streamlined bookings/admin console, and refreshed screenshots.
 
 ---
 

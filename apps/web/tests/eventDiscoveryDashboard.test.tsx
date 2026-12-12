@@ -162,7 +162,7 @@ describe('EventDiscoveryDashboard', () => {
     });
     await userEvent.click(bookButtons[0]!);
     await userEvent.click(await screen.findByRole('button', { name: /confirm booking/i }));
-    await waitFor(() => expect(screen.getByText(/^CONFIRMED$/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/^Confirmed$/)).toBeInTheDocument());
 
     await userEvent.click(screen.getByRole('button', { name: /done/i }));
     await waitFor(() => expect(screen.getAllByText(/9 SEATS LEFT/i)).not.toHaveLength(0));

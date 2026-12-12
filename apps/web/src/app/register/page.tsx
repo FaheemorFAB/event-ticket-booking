@@ -32,12 +32,12 @@ export default function RegisterPage() {
       <ShaderSpotlightBackdrop intensity="high" className="opacity-70 mix-blend-screen" />
       <div className="relative z-10 flex w-full max-w-md flex-col items-center gap-6">
         <div className="text-center">
-          <p className="font-mono text-xs uppercase tracking-[0.25em] text-[#B3B3B3]">
-            STAGEPASS MEMBERSHIP
-          </p>
-          <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl tracking-wider text-white sm:text-5xl">
-            CLAIM YOUR PASS
+          <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-white sm:text-5xl">
+            Create an account
           </h1>
+          <p className="mt-2 text-sm text-[#B3B3B3]">
+            Book concerts, sports, conferences, and live theatre on StagePass.
+          </p>
         </div>
         <AuthFormCard initialMode="register" onSuccess={() => router.push('/')} />
       </div>
