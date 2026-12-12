@@ -3,6 +3,7 @@
 import React from 'react';
 import { Button } from '@mui/material';
 import { Ban, Calendar, MapPin, Ticket } from 'lucide-react';
+import { getEventArtwork } from '../../lib/artwork';
 import { formatCurrency, formatEventDateTime } from '../../lib/formatters';
 import type { BookingWithEvent } from '../../types/api';
 
@@ -24,6 +25,7 @@ export function BookingLedgerRow({
   const isConfirmed = booking.status === 'confirmed';
   const hasStarted = new Date(booking.event.dateTime).getTime() <= nowMs;
   const canCancel = isConfirmed && !hasStarted;
+  const artwork = getEventArtwork(booking.event.category);
 
   const disabledLabel = !isConfirmed ? 'Cancelled' : 'Event Started';
   const cancelAriaLabel = canCancel
@@ -34,11 +36,25 @@ export function BookingLedgerRow({
 
   return (
     <article
-      className={`flex flex-col justify-between gap-5 border border-[#2F2F2F] border-l-4 bg-[#181818] p-5 md:flex-row md:items-center rounded-[4px] ${
+      className={`flex flex-col justify-between gap-5 border border-white/[0.08] border-l-4 bg-[#161616] p-5 md:flex-row md:items-center rounded-[4px] ${
         isConfirmed ? 'border-l-[#46D369]' : 'border-l-[#525252] opacity-85'
       }`}
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex items-start gap-4">
+        <div className="relative hidden aspect-video w-36 shrink-0 overflow-hidden border border-white/10 bg-[#0E0E0E] sm:block rounded-[2px]">
+          <img
+            src={artwork.src}
+            alt=""
+            aria-hidden="true"
+            className="h-full w-full object-cover opacity-85"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"
+          />
+        </div>
+
+        <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2.5">
           <span
             className={`border px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-widest rounded-[2px] ${
@@ -73,6 +89,7 @@ export function BookingLedgerRow({
           <span className="font-mono text-[11px] text-[#808080]">
             Booked: {formatEventDateTime(booking.bookedAt)}
           </span>
+        </div>
         </div>
       </div>
 
