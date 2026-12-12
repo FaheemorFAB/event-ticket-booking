@@ -16,8 +16,10 @@
   --status-critical: #e50914;
 }
 
-* {
-  box-sizing: border-box;
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
 }
 
 html,
