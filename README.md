@@ -1,0 +1,263 @@
+# StagePass — Event Ticket Booking System
+
+StagePass is a full-stack Event Ticket Booking application engineered with strict **Red-Green-Refactor Test-Driven Development (TDD)**, ACID PostgreSQL inventory transactions, Supabase Authentication (JWT + RBAC), and a Netflix-inspired dark cinema interface built with Next.js App Router, Material UI, Tailwind CSS, GSAP, and a custom WebGL GLSL spotlight shader.
+
+---
+
+## Table of Contents
+
+1. [Architecture & Design](#architecture--design)
+2. [Screenshots](#screenshots)
+3. [Core Business Rules & Invariants](#core-business-rules--invariants)
+4. [REST API Reference](#rest-api-reference)
+5. [Local Setup & Running](#local-setup--running)
+6. [Test Report & Coverage](#test-report--coverage)
+7. [My AI Usage](#my-ai-usage)
+8. [Prompt History](#prompt-history)
+
+---
+
+## Architecture & Design
+
+```mermaid
+flowchart LR
+  Web["Next.js 15 App Router Web UI"] -->|HTTPS + Bearer JWT| Api["Express 5 REST API"]
+  Api -->|Signup and Login| SupaAuth["Supabase Auth v1"]
+  Api -->|JWKS and JWT Verify| Jwt["jose Verifier"]
+  Api -->|Transactional SQL + FOR UPDATE| Pg["Supabase PostgreSQL"]
+```
+
+```mermaid
+erDiagram
+  USERS ||--o{ BOOKINGS : places
+  EVENTS ||--o{ BOOKINGS : receives
+
+  USERS {
+    uuid id PK
+    text name
+    text email
+    text role
+    timestamptz created_at
+    timestamptz updated_at
+  }
+
+  EVENTS {
+    uuid id PK
+    text event_code
+    text name
+    text venue
+    text category
+    timestamptz date_time
+    integer ticket_price_cents
+    integer seats_available
+    timestamptz created_at
+    timestamptz updated_at
+  }
+
+  BOOKINGS {
+    uuid id PK
+    uuid user_id FK
+    uuid event_id FK
+    integer tickets
+    integer total_price_cents
+    text status
+    timestamptz booked_at
+    timestamptz cancelled_at
+  }
+```
+
+### Technology Stack
+
+| Layer | Technologies |
+| --- | --- |
+| **Backend API (`apps/api`)** | Node.js, TypeScript, Express 5, Zod, Helmet, CORS, `express-rate-limit`, `jose` (JWKS + HS256 JWT verification), `@supabase/supabase-js`, `pg` |
+| **Database (`apps/api/src/db`)** | Supabase PostgreSQL with SQL migrations, `CHECK` constraints, expression uniqueness indexes, and Row Level Security (`002_rls_policies.sql`) |
+| **Frontend (`apps/web`)** | Next.js 15 App Router, React 19, TypeScript, Material UI v9 (`@mui/material`), Tailwind CSS v4, GSAP (`@gsap/react`), custom WebGL GLSL shader (`ShaderSpotlightBackdrop`), Lucide icons |
+| **Testing & CI** | Vitest + Supertest (`apps/api`), Vitest + React Testing Library (`apps/web`), Playwright Chrome E2E (`apps/web/e2e`), GitHub Actions CI with PostgreSQL 16 service |
+
+---
+
+## Screenshots
+
+### Sign In — Cinema Stage & WebGL Spotlight Shader
+![StagePass Login](docs/screenshots/01-login-cinema.png)
+
+### Upcoming Events Discovery Dashboard (Desktop)
+![StagePass Event Discovery](docs/screenshots/02-events-discovery.png)
+
+### Mobile Responsive Discovery (`390x844`)
+![StagePass Mobile Discovery](docs/screenshots/07-mobile-discovery.png)
+
+### Ticket Quantity Selection Modal
+![StagePass Booking Modal](docs/screenshots/03-booking-modal.png)
+
+### Confirmed Digital Ticket Stub Receipt
+![StagePass Ticket Stub](docs/screenshots/04-ticket-stub.png)
+
+### My Bookings Ledger & Cancellation Controls
+![StagePass My Bookings](docs/screenshots/05-my-bookings.png)
+
+### Admin Studio — Event CRUD & Seat Management
+![StagePass Admin Studio](docs/screenshots/06-admin-studio.png)
+
+---
+
+## Core Business Rules & Invariants
+
+- **Role-Locked Registration:** `POST /api/auth/register` provisions accounts through Supabase Admin API with `app_metadata.role = 'user'` regardless of client payload, preventing privilege escalation, and syncs the local `users` table cleanly.
+- **Unique Event Code:** Enforced at both application and PostgreSQL levels via `CREATE UNIQUE INDEX idx_events_code_lower ON events (LOWER(TRIM(event_code)))`. Conflicting creates or updates return `409 Conflict`.
+- **Cent-Accurate Pricing:** Prices are stored in integer minor units (`ticket_price_cents`, `total_price_cents`) via `toCents`/`fromCents` and `calculateTotalPriceCents` so booking totals never suffer floating-point rounding drift.
+- **Atomic Row-Locked Booking (`POST /api/events/:id/book`):** Executes inside `withTransaction` using `SELECT ... FROM events WHERE id = $1 FOR UPDATE`, checking that:
+  - `tickets` is a whole integer `>= 1`
+  - the event `date_time` has not started/passed
+  - `tickets <= seats_available`
+  before decrementing `seats_available` and inserting a `confirmed` booking record.
+- **Owner-Only Single Cancellation (`POST /api/bookings/:id/cancel`):** Locks the booking (`FOR UPDATE`), verifies ownership (`booking.userId === req.user.id`, else `403 Forbidden`), rejects double-cancellations (`409 Conflict`), rejects post-start cancellations (`409 Conflict`), marks the booking `cancelled`, and atomically restores `tickets` back to `events.seats_available`.
+- **PostgREST Defense-in-Depth:** `002_rls_policies.sql` enables Row Level Security across `users`, `events`, and `bookings` and revokes direct table access from Supabase `anon` and `authenticated` roles so all mutations flow through the Express REST API.
+- **Zero-Pill UI System:** All buttons, chips, navigation tabs, status badges, and inputs use crisp `0px`–`4px` architectural corners (enforced in `netflixTheme.ts`, component tests, and Playwright DOM audits).
+
+---
+
+## REST API Reference
+
+| Method & Path | Access | Description |
+| --- | --- | --- |
+| `GET /api/health` | Public | Verifies API and PostgreSQL connectivity (`200` `ok` / `503` `degraded`) |
+| `POST /api/auth/register` | Public (Rate-limited) | Registers a `user` account and returns `{ user, token }` (`201`) |
+| `POST /api/auth/login` | Public (Rate-limited) | Authenticates via Supabase Auth and returns `{ user, token }` (`200`) |
+| `GET /api/auth/me` | Authenticated | Returns the authenticated `{ user }` profile from JWT + DB |
+| `GET /api/events` | Authenticated | Lists upcoming events (`limit`, `offset`, `includePast`) |
+| `GET /api/events/search` | Authenticated | Multi-criteria search (`name`, `q`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice`, `includePast`, `limit`, `offset`) |
+| `GET /api/events/:id` | Authenticated | Retrieves a single event by UUID |
+| `POST /api/events` | Admin | Creates an event (`eventCode`, `name`, `venue`, `category`, `dateTime`, `ticketPrice`, `seatsAvailable`) (`201`) |
+| `PUT /api/events/:id` | Admin | Updates an existing event (`200`) |
+| `DELETE /api/events/:id` | Admin | Deletes an event (`409` if bookings exist) |
+| `POST /api/events/:id/add-seats` | Admin | Atomically increments `seatsAvailable` by `{ seats }` (`>= 1`) |
+| `POST /api/events/:id/book` | Authenticated | Books `{ tickets }` seats atomically, returns `{ booking, event }` (`201`) |
+| `GET /api/bookings/me` | Authenticated | Lists logged-in user's bookings with event metadata |
+| `POST /api/bookings/:id/cancel` | Booking Owner | Cancels a booking before event start and restores seats atomically |
+
+Normalized JSON error contract (`errorMiddleware.ts`):
+```json
+{
+  "error": {
+    "code": "CONFLICT | VALIDATION_ERROR | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | INTERNAL_SERVER_ERROR",
+    "message": "Human-readable explanation"
+  }
+}
+```
+
+---
+
+## Local Setup & Running
+
+### 1. Prerequisites
+- **Node.js `22+`** and **npm `10+`**
+- A **Supabase project** (PostgreSQL connection URI + URL + Anon & Service Role keys) or local PostgreSQL `16+`
+- **Google Chrome** (optional, required only for Playwright browser E2E runs)
+
+### 2. Install Dependencies
+```bash
+npm install
+```
+
+### 3. Configure Environment Variables
+Copy `.env.example` into backend and frontend env files (never commit `.env` or `.env.local`):
+
+```bash
+cp .env.example apps/api/.env
+cp .env.example apps/web/.env.local
+```
+
+**Backend (`apps/api/.env`):**
+- `NODE_ENV=development`
+- `PORT=4000`
+- `CORS_ORIGIN=http://localhost:3000`
+- `DATABASE_URL` — PostgreSQL connection string (`postgresql://postgres.<ref>:<password>@...`)
+- `DATABASE_SSL=true` — `true` for hosted Supabase Postgres, `false` for local Postgres
+- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` — from Supabase Project Settings -> API
+- `SUPABASE_JWT_SECRET` — optional legacy HS256 secret (otherwise JWKS verification via `SUPABASE_URL` is used automatically)
+- `TEST_DATABASE_URL` — optional isolated PostgreSQL URL to run `tests/integration/*.int.test.ts` locally (never point at a production/dev database you wish to preserve)
+- `SEED_ADMIN_*`, `SEED_USER_*` — optional credentials used by `npm run db:seed` (defaults: `admin@stagepass.local` / `ChangeMeAdmin123!` and `patron@stagepass.local` / `ChangeMePatron123!`)
+
+**Frontend (`apps/web/.env.local`):**
+- `NEXT_PUBLIC_API_URL=http://localhost:4000`
+- `NEXT_PUBLIC_APP_NAME=StagePass`
+
+### 4. Migrate & Seed Database
+```bash
+npm run db:migrate
+npm run db:seed
+```
+
+### 5. Start Development Servers
+Run backend and frontend in separate terminals:
+```bash
+# Terminal 1 — Express REST API (http://localhost:4000)
+npm run dev:api
+
+# Terminal 2 — Next.js Frontend (http://localhost:3000)
+npm run dev:web
+```
+
+### 6. Production Build
+```bash
+npm run build
+```
+
+---
+
+## Test Report & Coverage
+
+### Verification Commands
+```bash
+npm run typecheck
+npm run lint
+npm run test:coverage
+npm run build
+NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost npm run test:e2e --workspace=apps/web
+```
+
+### Observed Test Results (After Final Code Edit `145a794`)
+
+| Check / Workspace | Result | Coverage / Scope Notes |
+| --- | --- | --- |
+| **Backend (`apps/api` Vitest)** | **22 passed \| 3 skipped (25) files**<br>**75 passed \| 3 skipped (78) tests** | **95.54% Stmts \| 83.83% Branch \| 95.91% Funcs \| 95.54% Lines**. The 3 skipped suites (`bookingRepository.int.test.ts`, `eventRepository.int.test.ts`, `userRepository.int.test.ts`) are gated on `TEST_DATABASE_URL` locally and execute against live `postgres:16-alpine` in GitHub Actions CI. |
+| **Frontend (`apps/web` Vitest + RTL)** | **15 passed (15) files**<br>**36 passed (36) tests** | **89.11% Stmts \| 83.88% Branch \| 78.04% Funcs \| 89.11% Lines**. Covers Netflix theme invariants, API client/error handling, AuthContext, CinemaNavbar, ProtectedRoute, EventDiscoveryDashboard, SearchFilterBar, BookingModal, TicketStubReceipt, MyBookingsView, and AdminStudioView. |
+| **Browser E2E (`apps/web` Playwright)** | **2 passed (7.9s)** | Runs headless Google Chrome against production `next start` with stateful `/api/**` harness. Verifies patron login -> booking -> stub -> cancellation, mobile (`390x844`) & desktop (`1440x900`) Admin CRUD + seat replenishment, `#filter-search` height `>= 36px`, and zero `rounded-full` pills across rendered DOM. |
+| **Typecheck (`tsc --noEmit` & `next typegen`)** | **Passed (exit 0)** | Zero TypeScript errors across `apps/api` and `apps/web`. |
+| **Lint (`eslint`)** | **Passed (exit 0)** | Clean ESLint pass across both workspaces. |
+| **Production Build (`tsc` & `next build`)** | **Passed (exit 0)** | Compiled `apps/api/dist` and all Next.js App Router pages (`/`, `/admin`, `/bookings`, `/login`, `/register`). |
+| **CI PostgreSQL 16 Pipeline** | **Passing on PRs #1–#7** | Runs `npm run db:migrate`, `typecheck`, `lint`, `test:coverage` (including parallel concurrency booking/cancellation Postgres integration tests), and `build`. |
+
+### Sprint-by-Sprint TDD History
+- **PR #1 (`feat/sprint-0-foundation`):** Monorepo workspaces, CI Postgres 16 pipeline, Express error framework, migrations & RLS hardening, Next.js base shell.
+- **PR #2 (`feat/sprint-1-auth`):** Supabase Auth gateway, `jose` JWKS/HS256 verifier, Postgres user repository, auth routes & RBAC middleware.
+- **PR #3 (`feat/sprint-2-events`):** Events catalog, multi-criteria `/search`, case-insensitive `eventCode` uniqueness, Admin CRUD, and `/add-seats`.
+- **PR #4 (`feat/sprint-3-bookings`):** Pure booking domain invariants, ACID `SELECT ... FOR UPDATE` transactions, double-cancel guards, and parallel concurrency integration specs.
+- **PR #5 (`feat/sprint-4-web-foundation`):** Netflix dark theme tokens, WebGL GLSL spotlight shader, `CinemaNavbar`, `AuthContext`, `/login`, `/register`, and `ProtectedRoute`.
+- **PR #6 (`feat/sprint-5-web-events-booking`):** GSAP `HeroBillboard`, multi-filter `SearchFilterBar`, `EventRail`/`EventCard`, `BookingModal`, and `TicketStubReceipt`.
+- **PR #7 (`feat/sprint-6-web-bookings-admin`):** `MyBookingsView` ledger & cancellation modal, `AdminStudioView` drawer/table/seat replenishment, and Playwright Chrome E2E suite.
+- **Sprint 7 (`docs/sprint-7-deliverables`):** Input box-sizing CSS layer fix (`@layer base` + `content-box`), Chrome visual verification screenshots, comprehensive `README.md`, and unedited raw `prompts/` history export.
+
+---
+
+## My AI Usage
+
+### AI Tools Used
+- **Google Antigravity (Gemini coding agent):** Primary AI pair-programmer inside the workspace for specification planning, TDD test authoring, implementation, debugging, Playwright verification, and GitHub PR workflow execution.
+
+### How I Used AI
+1. **System Design & Sprint Planning:** Used Antigravity to translate the kata specification into an 8-sprint Red-Green-Refactor implementation plan (`implementation_plan.md`) covering database constraints (`ticket_price_cents`, RLS hardening, `SELECT ... FOR UPDATE`), REST contracts, and UI constraints.
+2. **TDD Scaffolding & Verification:** For each sprint, prompted Antigravity to write failing Vitest / Supertest / React Testing Library / Playwright tests (`test(red)`) first, verify failures cleanly, implement the minimal code (`feat(green)`), and extract clean helpers (`refactor`).
+3. **Full-Stack & Visual Implementation:** Used AI to draft Express repositories, Supabase JWKS verification, Material UI v9 `slotProps` theme overrides, GSAP `useGSAP` matchMedia animations, and the WebGL GLSL fragment shader backdrop (`ShaderSpotlightBackdrop.tsx`).
+4. **Root-Cause Debugging & Browser Audits:** Used AI-driven Chrome inspection and Playwright tests to diagnose Express 5 `req.query` immutability, sandboxed `NO_PROXY` localhost issues, MUI `<Drawer>` `aria-hidden` transition timing in tests, and an unlayered `* { box-sizing: border-box; }` Tailwind/MUI CSS cascade collision that collapsed `TextField size="small"` inputs on `/`.
+
+### Reflection on AI Impact
+Using AI under strict engineering guardrails—sprint-by-sprint chunked PR reviews, mandatory failing tests before implementation, explicit domain rules, and real browser screenshot inspection—dramatically accelerated boilerplate, test coverage depth, and UI polish while keeping architectural control and code quality in human hands. Simply trusting generated code was not enough: visual inspection of rendered screenshots and strict typechecking/E2E runs caught subtle CSS cascade and framework version issues that unit tests alone missed.
+
+---
+
+## Prompt History
+
+The complete, unedited AI session transcript used to build StagePass is archived in raw JSONL format under [prompts/antigravity-session-948b4840.jsonl](prompts/antigravity-session-948b4840.jsonl), with only local filesystem home paths (`<LOCAL_HOME>`) and personal email addresses (`<REDACTED_EMAIL>`) redacted.
