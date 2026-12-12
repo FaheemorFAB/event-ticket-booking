@@ -80,6 +80,9 @@ export const netflixTheme = createTheme({
         root: {
           borderRadius: 2,
           backgroundColor: '#1F1F1F',
+          '& .MuiOutlinedInput-input': {
+            boxSizing: 'content-box'
+          },
           '& .MuiOutlinedInput-notchedOutline': {
             borderColor: '#2F2F2F'
           },

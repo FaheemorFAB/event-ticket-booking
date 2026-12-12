@@ -88,8 +88,8 @@ export function SearchFilterBar({
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-          <div className="md:col-span-5">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-center">
+          <div className="md:col-span-4">
             <TextField
               id="filter-search"
               label="Search Events"
@@ -111,14 +111,14 @@ export function SearchFilterBar({
               size="small"
             />
           </div>
-          <div className="flex flex-wrap items-center gap-2 md:col-span-4 md:justify-end">
+          <div className="flex flex-wrap items-center gap-2 md:col-span-5 md:flex-nowrap md:justify-end">
             <Button
               type="button"
               variant="outlined"
               size="small"
               onClick={() => setShowAdvanced((prev) => !prev)}
               startIcon={<SlidersHorizontal className="h-4 w-4" />}
-              sx={{ borderColor: '#2F2F2F', color: '#B3B3B3' }}
+              sx={{ borderColor: '#2F2F2F', color: '#B3B3B3', whiteSpace: 'nowrap' }}
             >
               {showAdvanced ? 'Hide Range' : 'Date & Price'}
             </Button>
@@ -129,6 +129,7 @@ export function SearchFilterBar({
               size="small"
               disabled={isLoading}
               startIcon={<Search className="h-4 w-4" />}
+              sx={{ whiteSpace: 'nowrap' }}
             >
               Apply Filters
             </Button>
@@ -138,7 +139,7 @@ export function SearchFilterBar({
               size="small"
               onClick={handleReset}
               startIcon={<RotateCcw className="h-4 w-4" />}
-              sx={{ borderColor: '#2F2F2F', color: '#FFFFFF' }}
+              sx={{ borderColor: '#2F2F2F', color: '#FFFFFF', whiteSpace: 'nowrap' }}
             >
               Reset
             </Button>

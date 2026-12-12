@@ -18,5 +18,10 @@ describe('Netflix Cinema Theme Tokens & Zero-Pill Invariant', () => {
     expect(netflixTheme.components?.MuiChip?.styleOverrides?.root).toMatchObject({
       borderRadius: 2
     });
+    expect(netflixTheme.components?.MuiOutlinedInput?.styleOverrides?.root).toMatchObject({
+      '& .MuiOutlinedInput-input': {
+        boxSizing: 'content-box'
+      }
+    });
   });
 });
