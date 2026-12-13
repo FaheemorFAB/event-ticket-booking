@@ -1,30 +1,34 @@
 # StagePass — Event Ticket Booking System
 
-StagePass is a full-stack Event Ticket Booking application engineered with strict **Red-Green-Refactor Test-Driven Development (TDD)**, ACID PostgreSQL inventory transactions, Supabase Authentication (JWT + RBAC), and a Netflix-inspired dark cinema interface built with Next.js App Router, Material UI, Tailwind CSS, GSAP, and a custom WebGL GLSL spotlight shader.
+> **Live Demo:** https://stagepass-box-office.netlify.app  
+> **Health Check:** https://stagepass-box-office.netlify.app/api/health  
+> Create any patron account directly on `/register` — or run everything locally in 2 minutes using the zero-setup PostgreSQL quick start below (**no Supabase account required**).
+
+StagePass is a full-stack Event Ticket Booking application engineered with strict **Red-Green-Refactor Test-Driven Development (TDD)**, ACID PostgreSQL inventory transactions (`SELECT ... FOR UPDATE`), dual-mode JWT authentication (**zero-setup local PostgreSQL + `jose` HS256 JWT** or **Supabase Auth + JWKS**), and an editorial Light/Dark box-office UI built with Next.js App Router, Material UI, Tailwind CSS v4, GSAP (`ScrollTrigger`), and a custom WebGL GLSL spotlight shader.
 
 ---
 
 ## Table of Contents
 
-1. [Architecture & Design](#architecture--design)
+1. [Architecture & Stack Rationale](#architecture--stack-rationale)
 2. [Screenshots](#screenshots)
 3. [Core Business Rules & Invariants](#core-business-rules--invariants)
 4. [REST API Reference](#rest-api-reference)
-5. [Local Setup & Running](#local-setup--running)
+5. [Local Setup & Running (Zero-Setup Local PostgreSQL or Supabase)](#local-setup--running-zero-setup-local-postgresql-or-supabase)
 6. [Test Report & Coverage](#test-report--coverage)
 7. [My AI Usage](#my-ai-usage)
 8. [Prompt History](#prompt-history)
 
 ---
 
-## Architecture & Design
+## Architecture & Stack Rationale
 
 ```mermaid
 flowchart LR
   Web["Next.js 15 App Router Web UI"] -->|HTTPS + Bearer JWT| Api["Express 5 REST API"]
-  Api -->|Signup and Login| SupaAuth["Supabase Auth v1"]
-  Api -->|JWKS and JWT Verify| Jwt["jose Verifier"]
-  Api -->|Transactional SQL + FOR UPDATE| Pg["Supabase PostgreSQL"]
+  Api -->|Zero-Setup Local Mode| LocalAuth["scrypt + jose HS256 JWT"]
+  Api -->|Cloud Mode| SupaAuth["Supabase Auth v1 + JWKS"]
+  Api -->|Transactional SQL + FOR UPDATE| Pg["PostgreSQL 16"]
 ```
 
 ```mermaid
@@ -70,14 +74,23 @@ erDiagram
 
 | Layer | Technologies |
 | --- | --- |
-| **Backend API (`apps/api`)** | Node.js, TypeScript, Express 5, Zod, Helmet, CORS, `express-rate-limit`, `jose` (JWKS + HS256 JWT verification), `@supabase/supabase-js`, `pg` |
-| **Database (`apps/api/src/db`)** | Supabase PostgreSQL with SQL migrations, `CHECK` constraints, expression uniqueness indexes, and Row Level Security (`002_rls_policies.sql`) |
-| **Frontend (`apps/web`)** | Next.js 15 App Router, React 19, TypeScript, Material UI v9 (`@mui/material`), Tailwind CSS v4, GSAP (`@gsap/react`), custom WebGL GLSL shader (`ShaderSpotlightBackdrop`), Lucide icons |
-| **Testing & CI** | Vitest + Supertest (`apps/api`), Vitest + React Testing Library (`apps/web`), Playwright Chrome E2E (`apps/web/e2e`), GitHub Actions CI with PostgreSQL 16 service |
+| **Backend API (`apps/api`)** | Node.js, TypeScript, Express 5, Zod, Helmet, CORS, `express-rate-limit`, `jose` (JWKS + HS256 JWT verification & local signing), Node `scrypt` password hashing, `@supabase/supabase-js`, `pg` |
+| **Database (`apps/api/src/db`)** | PostgreSQL 16 (Docker / local or hosted Supabase) with SQL migrations (`001_initial_schema.sql`, `002_rls_policies.sql`, `003_local_auth_credentials.sql`), `pg_advisory_lock` migration safety, `CHECK` constraints, expression uniqueness indexes, and Row Level Security |
+| **Frontend (`apps/web`)** | Next.js 15 App Router (prerendered static SPA routes), React 19, TypeScript, Material UI v9 (`@mui/material`), Tailwind CSS v4, GSAP (`@gsap/react`, `ScrollTrigger`), custom WebGL GLSL shader (`ShaderSpotlightBackdrop`), Lucide icons |
+| **Testing & CI** | Vitest + Supertest + real PostgreSQL 16 integration specs (`apps/api`), Vitest + React Testing Library (`apps/web`), Playwright Chrome E2E (`apps/web/e2e`), GitHub Actions CI with PostgreSQL 16 service |
+
+### Key Design Decisions & Trade-Offs
+
+- **Next.js 15 + Material UI alongside Tailwind CSS v4:** Rather than configuring a custom Vite + React Router scaffold from scratch, StagePass uses Next.js 15 App Router configured purely as statically prerendered client routes (`8/8` static routes) communicating exclusively with the Express REST API over JSON/JWT. Tailwind v4 drives responsive page layout, spacing, and typography cleanly alongside `@layer base`-aligned MUI v9 accessible primitives (`Dialog`, `Drawer`, `Table`, focus traps) via shared CSS custom properties (`#F7F5F0` Light / `#141414` Dark, zero-pill `<= 4px` radius).
+- **Dual-Mode Authentication (`LocalAuthGateway` + `SupabaseAuthGateway`):** Auth sits behind `IAuthGateway` and `ITokenVerifier`. When `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` are omitted (`.env.example` default), `runtime.ts` automatically activates `LocalAuthGateway` (salted `scrypt` hashes in `users.password_hash` + `jose` HS256 JWTs) so reviewers can run every feature locally with PostgreSQL alone. Providing Supabase keys switches cleanly to Supabase Auth + JWKS/HS256 verification without code changes.
+- **Browser Token Storage (`localStorage`):** Auth tokens are stored in `localStorage` and attached via `Authorization: Bearer` headers so the Next.js SPA works seamlessly against both decoupled localhost API ports and same-origin Netlify functions. Paired with Helmet security headers, strict React escaping, and short-lived signed JWTs; moving to `HttpOnly; SameSite=Lax` refresh cookies is straightforward for single-origin cookie deployments.
 
 ---
 
 ## Screenshots
+
+### Editorial Light Mode Landing Hero & Mood Grid
+![StagePass Landing](docs/screenshots/00-landing-hero.png)
 
 ### Sign In — Cinema Stage & WebGL Spotlight Shader
 ![StagePass Login](docs/screenshots/01-login-cinema.png)
@@ -149,63 +162,49 @@ Normalized JSON error contract (`errorMiddleware.ts`):
 
 ---
 
-## Local Setup & Running
+## Local Setup & Running (Zero-Setup Local PostgreSQL or Supabase)
 
 ### 1. Prerequisites
 - **Node.js `22+`** and **npm `10+`**
-- A **Supabase project** (PostgreSQL connection URI + URL + Anon & Service Role keys) or local PostgreSQL `16+`
+- **Docker** (recommended for 1-command Postgres via `docker-compose.yml`) **or** local PostgreSQL `16+` **or** a Supabase project
 - **Google Chrome** (optional, required only for Playwright browser E2E runs)
 
-### 2. Install Dependencies
+### 2. Zero-Setup Local Start (No Supabase Account Needed)
+
 ```bash
+# 1. Start PostgreSQL 16 cleanly in Docker
+docker compose up -d
+
+# 2. Install workspace dependencies
 npm install
-```
 
-### 3. Configure Environment Variables
-Copy `.env.example` into backend and frontend env files (never commit `.env` or `.env.local`):
-
-```bash
+# 3. Copy default local config (Supabase vars are commented out by default, activating Local PostgreSQL + jose JWT auth)
 cp .env.example apps/api/.env
 cp .env.example apps/web/.env.local
-```
 
-**Backend (`apps/api/.env`):**
-- `NODE_ENV=development`
-- `PORT=4000`
-- `CORS_ORIGIN=http://localhost:3000`
-- `DATABASE_URL` — PostgreSQL connection string (`postgresql://postgres.<ref>:<password>@...`)
-- `DATABASE_SSL=true` — `true` for hosted Supabase Postgres, `false` for local Postgres
-- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` — from Supabase Project Settings -> API
-- `SUPABASE_JWT_SECRET` — optional legacy HS256 secret (otherwise JWKS verification via `SUPABASE_URL` is used automatically)
-- `TEST_DATABASE_URL` — optional isolated PostgreSQL URL to run `tests/integration/*.int.test.ts` locally (never point at a production/dev database you wish to preserve)
-- `SEED_ADMIN_*`, `SEED_USER_*` — optional credentials used by `npm run db:seed` (defaults: `admin@stagepass.local` / `ChangeMeAdmin123!` and `patron@stagepass.local` / `ChangeMePatron123!`)
-
-**Frontend (`apps/web/.env.local`):**
-- `NEXT_PUBLIC_API_URL=http://localhost:4000`
-- `NEXT_PUBLIC_APP_NAME=StagePass`
-
-### 4. Migrate & Seed Database
-```bash
+# 4. Run SQL migrations & seed default admin + patron accounts + upcoming events
 npm run db:migrate
 npm run db:seed
-```
 
-### 5. Start Development Servers
-Run backend and frontend in separate terminals:
-```bash
-# Terminal 1 — Express REST API (http://localhost:4000)
+# 5. Start API (http://localhost:4000) and Web UI (http://localhost:3000) in two terminals
 npm run dev:api
-
-# Terminal 2 — Next.js Frontend (http://localhost:3000)
 npm run dev:web
 ```
 
-### 6. Production Build
+**Seeded Local Credentials (ready immediately after `npm run db:seed`):**
+- **Admin:** `admin@stagepass.local` / `ChangeMeAdmin123!`
+- **Patron:** `patron@stagepass.local` / `ChangeMePatron123!`
+- Or register any new patron account directly on `http://localhost:3000/register`.
+
+### 3. Optional Supabase Auth & Cloud PostgreSQL Mode
+Uncomment `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and optionally `SUPABASE_JWT_SECRET` in `apps/api/.env`, set `DATABASE_URL` to your Supabase Postgres URI with `DATABASE_SSL=true`, then re-run `npm run db:migrate && npm run db:seed`. `runtime.ts` detects Supabase credentials automatically and routes auth through `SupabaseAuthGateway` + JWKS verification.
+
+### 4. Production Build
 ```bash
 npm run build
 ```
 
-### 7. Netlify Deployment (`netlify.toml` + Serverless API)
+### 5. Netlify Deployment (`netlify.toml` + Serverless API)
 StagePass is pre-configured for unified single-domain Netlify deployment via root [netlify.toml](netlify.toml) and [netlify/functions/api.mts](netlify/functions/api.mts):
 - **Frontend (`apps/web`):** Deployed with `@netlify/plugin-nextjs` (OpenNext runtime) publishing `apps/web/.next`.
 - **Backend (`/api/*`):** Routed to `/.netlify/functions/api` (`serverless-http` wrapping the shared Express runtime in `apps/api/src/runtime.ts`), keeping DB pooling and Supabase JWT checks intact on the same origin.
@@ -234,14 +233,14 @@ NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost npm run test:e2e --wor
 
 | Check / Workspace | Result | Coverage / Scope Notes |
 | --- | --- | --- |
-| **Backend (`apps/api` Vitest)** | **23 passed \| 3 skipped (26) files**<br>**76 passed \| 3 skipped (79) tests** | **95.15% Stmts \| 83.87% Branch \| 93.26% Funcs \| 95.15% Lines**. Includes Netlify serverless Express runtime tests; the 3 skipped DB suites (`bookingRepository.int.test.ts`, `eventRepository.int.test.ts`, `userRepository.int.test.ts`) run against live `postgres:16-alpine` in GitHub Actions CI. |
+| **Backend (`apps/api` Vitest — with `TEST_DATABASE_URL`)** | **28 passed (28) files**<br>**86 passed (86) tests** (`0` skipped) | **95.9% Stmts \| 86.75% Branch \| 94.78% Funcs \| 95.9% Lines** (`src/repositories`: **100%** lines/functions). Includes 4 real PostgreSQL 16 integration suites (`apiFlow.int.test.ts`, `bookingRepository.int.test.ts`, `eventRepository.int.test.ts`, `userRepository.int.test.ts`) verifying HTTP-to-SQL registration/login, case-insensitive unique `eventCode`, search filters, delete protection, concurrency `FOR UPDATE` locks, and post-start cancellation blocks. (Without `TEST_DATABASE_URL`, the 24 unit files / 81 tests pass and the 4 DB suites skip cleanly.) |
 | **Frontend (`apps/web` Vitest + RTL)** | **16 passed (16) files**<br>**40 passed (40) tests** | **83% Stmts \| 84.4% Branch \| 78.16% Funcs \| 83% Lines**. Covers cinema key-art registry (`artwork.ts`), Light/Dark MUI theme tokens (`ThemeModeContext`), Landing hero/mood bento grid, API client/error handling, AuthContext, AuthFormCard tab heading sync, CinemaNavbar theme toggle, ProtectedRoute, HeroBillboard, EventCard, EventDiscoveryDashboard, SearchFilterBar, BookingModal, TicketStubReceipt barcode, MyBookingsView, and AdminStudioView. |
-| **Browser E2E (`apps/web` Playwright)** | **2 passed (10.4s)** | Runs headless Google Chrome against production `next start` with stateful `/api/**` harness. Verifies patron login -> booking -> stub -> cancellation, mobile (`390x844`) & desktop (`1440x900`) Admin CRUD + seat replenishment, `#filter-search` height `>= 36px`, and zero `rounded-full` pills across rendered DOM. |
-| **Netlify Bundle Check (`esbuild`)** | **Passed (exit 0, 136ms)** | Bundles `netlify/functions/api.mts` cleanly with `pg-native` marked external. |
+| **Browser E2E (`apps/web` Playwright)** | **2 passed (12.7s)** | Runs headless Google Chrome against production `next start` with a stateful `/api/**` harness (`stagepass.spec.ts`). Verifies patron login -> booking -> stub -> cancellation, mobile (`390x844`) & desktop (`1440x900`) Admin CRUD + seat replenishment, `#filter-search` height `>= 36px`, and zero `rounded-full` pills across rendered DOM. Full-stack backend-to-PostgreSQL HTTP flows are verified separately in `apiFlow.int.test.ts`. |
+| **Netlify Bundle Check (`esbuild`)** | **Passed (exit 0, 205ms)** | Bundles `netlify/functions/api.mts` cleanly with `pg-native` marked external. |
 | **Typecheck (`tsc --noEmit` & `next typegen`)** | **Passed (exit 0)** | Zero TypeScript errors across `apps/api` and `apps/web`. |
 | **Lint (`eslint`)** | **Passed (exit 0)** | Clean ESLint pass across both workspaces. |
 | **Production Build (`tsc` & `next build`)** | **Passed (exit 0)** | Compiled `apps/api/dist` and all Next.js App Router pages (`/`, `/admin`, `/bookings`, `/login`, `/register`). |
-| **CI PostgreSQL 16 Pipeline** | **Passing on PRs #1–#10** | Runs `npm run db:migrate`, `typecheck`, `lint`, `test:coverage` (including parallel concurrency booking/cancellation Postgres integration tests), and `build`. |
+| **CI PostgreSQL 16 Pipeline** | **Passing on PRs #1–#13** | Runs `npm run db:migrate`, `typecheck`, `lint`, `test:coverage` (including all 4 real Postgres integration suites), and `build`. |
 
 ### Sprint-by-Sprint TDD History
 - **PR #1 (`feat/sprint-0-foundation`):** Monorepo workspaces, CI Postgres 16 pipeline, Express error framework, migrations & RLS hardening, Next.js base shell.
@@ -252,8 +251,8 @@ NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost npm run test:e2e --wor
 - **PR #6 (`feat/sprint-5-web-events-booking`):** GSAP `HeroBillboard`, multi-filter `SearchFilterBar`, `EventRail`/`EventCard`, `BookingModal`, and `TicketStubReceipt`.
 - **PR #7 (`feat/sprint-6-web-bookings-admin`):** `MyBookingsView` ledger & cancellation modal, `AdminStudioView` drawer/table/seat replenishment, and Playwright Chrome E2E suite.
 - **PR #8 (`docs/sprint-7-deliverables`):** Input box-sizing CSS layer fix (`@layer base` + `content-box`), Chrome visual verification screenshots, comprehensive `README.md`, and unedited `prompts/` history export.
-- **PR #9–#10 (`feat/cinema-ui-netlify`, `fix/netlify-build-devdeps`):** Bespoke dark cinema key-art assets (`apps/web/public/images/`), shared `runtime.ts`, `netlify/functions/api.mts`, and `netlify.toml` (`NPM_FLAGS = "--include=dev"`).
-- **Editorial UI, Light Mode & GSAP Motion (`feat/awwwards-netflix-ticket-ui`):** Dual warm-gallery **Light Mode** (`#F7F5F0` / `#FFFFFF` / `#D90812`) & **Netflix Obsidian Dark Mode** (`#141414` / `#181818` / `#E50914`) with a persistent navbar toggle (`ThemeModeContext`), full-bleed `Landing` & `HeroBillboard`, unobstructed 16:9 event cards without internal code clutter, and `prefers-reduced-motion`-safe **GSAP + ScrollTrigger** choreography across every view.
+- **PR #9–#12 (`feat/cinema-ui-netlify`, `fix/netlify-build-devdeps`, `feat/awwwards-netflix-ticket-ui`):** Bespoke dark cinema key-art assets, shared `runtime.ts`, `netlify/functions/api.mts`, `netlify.toml`, clean editorial redesign, full-bleed Landing + edge-to-edge `HeroBillboard`.
+- **PR #13 (`feat/awwwards-netflix-ticket-ui`):** Light/Dark Mode toggle, kinetic **GSAP + ScrollTrigger** choreography, `docker-compose.yml` + **Zero-Setup Local PostgreSQL + `jose` HS256 JWT Auth fallback** (`003_local_auth_credentials.sql`, `LocalAuthGateway`), `pg_advisory_lock` migration safety, and expanded real-PostgreSQL HTTP + repository integration specs.
 
 ---
 
