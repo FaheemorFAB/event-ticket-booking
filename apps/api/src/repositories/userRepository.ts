@@ -1,4 +1,5 @@
 import type { Pool } from 'pg';
+import type { ILocalCredentialStore, StoredAuthCredentials } from '../services/localAuthGateway.js';
 import type { UserProfile, UserRole } from '../types/domain.js';
 
 export interface CreateUserRecord {
@@ -6,6 +7,7 @@ export interface CreateUserRecord {
   name: string;
   email: string;
   role: UserRole;
+  passwordHash?: string | null;
 }
 
 export interface IUserRepository {
@@ -24,6 +26,14 @@ interface UserRow {
   updated_at: Date | string;
 }
 
+interface UserCredentialRow {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  password_hash: string | null;
+}
+
 function mapUserRow(row: UserRow): UserProfile {
   return {
     id: row.id,
@@ -36,9 +46,9 @@ function mapUserRow(row: UserRow): UserProfile {
 }
 
 /**
- * PostgreSQL repository managing public.users profiles synchronized with Supabase Auth.
+ * PostgreSQL repository managing public.users profiles (and optional local password hashes).
  */
-export class PostgresUserRepository implements IUserRepository {
+export class PostgresUserRepository implements IUserRepository, ILocalCredentialStore {
   constructor(private readonly pool: Pool) {}
 
   async findById(id: string): Promise<UserProfile | null> {
@@ -64,14 +74,40 @@ export class PostgresUserRepository implements IUserRepository {
     return row ? mapUserRow(row) : null;
   }
 
+  async findCredentialsByEmail(email: string): Promise<StoredAuthCredentials | null> {
+    const normalized = email.trim().toLowerCase();
+    const result = await this.pool.query<UserCredentialRow>(
+      `SELECT id, name, email, role, password_hash
+       FROM users
+       WHERE LOWER(TRIM(email)) = $1`,
+      [normalized]
+    );
+    const row = result.rows[0];
+    if (!row) return null;
+    return {
+      id: row.id,
+      name: row.name,
+      email: row.email,
+      role: row.role,
+      passwordHash: row.password_hash
+    };
+  }
+
   async create(input: CreateUserRecord): Promise<UserProfile> {
     const normalized = input.email.trim().toLowerCase();
-    const result = await this.pool.query<UserRow>(
-      `INSERT INTO users (id, name, email, role)
-       VALUES ($1, $2, $3, $4)
-       RETURNING id, name, email, role, created_at, updated_at`,
-      [input.id, input.name.trim(), normalized, input.role]
-    );
+    const hasPasswordHash = input.passwordHash !== undefined;
+    const sql = hasPasswordHash
+      ? `INSERT INTO users (id, name, email, role, password_hash)
+         VALUES ($1, $2, $3, $4, $5)
+         RETURNING id, name, email, role, created_at, updated_at`
+      : `INSERT INTO users (id, name, email, role)
+         VALUES ($1, $2, $3, $4)
+         RETURNING id, name, email, role, created_at, updated_at`;
+    const params = hasPasswordHash
+      ? [input.id, input.name.trim(), normalized, input.role, input.passwordHash]
+      : [input.id, input.name.trim(), normalized, input.role];
+
+    const result = await this.pool.query<UserRow>(sql, params);
     return mapUserRow(result.rows[0]!);
   }
 

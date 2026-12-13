@@ -12,12 +12,13 @@ import { UnauthorizedError } from '../domain/errors.js';
 export interface SupabaseJwtVerifierOptions {
   supabaseUrl?: string;
   jwtSecret?: string;
+  issuer?: string;
   localJwks?: JSONWebKeySet;
 }
 
 /**
- * Verifies Supabase Bearer JWT tokens using either Supabase's asymmetric JWKS endpoint
- * (ES256/RS256) or legacy HS256 shared secret, enforcing issuer and subject claims.
+ * Verifies Bearer JWT tokens issued by either Supabase Auth (JWKS / HS256) or
+ * the zero-setup local PostgreSQL + jose HS256 gateway, enforcing issuer and subject claims.
  */
 export class SupabaseJwtVerifier implements ITokenVerifier {
   private readonly expectedIssuer?: string;
@@ -25,7 +26,9 @@ export class SupabaseJwtVerifier implements ITokenVerifier {
   private readonly jwksResolver?: JWTVerifyGetKey;
 
   constructor(options: SupabaseJwtVerifierOptions) {
-    if (options.supabaseUrl) {
+    if (options.issuer) {
+      this.expectedIssuer = options.issuer;
+    } else if (options.supabaseUrl) {
       this.expectedIssuer = `${options.supabaseUrl.replace(/\/+$/, '')}/auth/v1`;
     }
 
