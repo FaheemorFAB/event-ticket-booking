@@ -127,21 +127,22 @@ export function EventFormDrawer({
         paper: {
           sx: {
             width: { xs: '100%', sm: 440 },
-            backgroundColor: '#141414',
-            borderLeft: '1px solid #2F2F2F',
+            backgroundColor: 'var(--bg-surface)',
+            color: 'var(--text-primary)',
+            borderLeft: '1px solid var(--border-subtle)',
             borderRadius: 0
           }
         }
       }}
     >
-      <div className="flex items-center justify-between border-b border-[#2F2F2F] px-6 py-4">
-        <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-white">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
+        <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--text-primary)]">
           {editingEvent ? 'Edit Event' : 'Create Event'}
         </h2>
         <IconButton
           aria-label="Close event form"
           onClick={onClose}
-          sx={{ color: '#B3B3B3', borderRadius: '2px' }}
+          sx={{ color: 'var(--text-secondary)', borderRadius: '2px' }}
         >
           <X className="h-5 w-5" />
         </IconButton>
@@ -231,13 +232,13 @@ export function EventFormDrawer({
           />
         </div>
 
-        <div className="mt-auto flex items-center justify-end gap-3 border-t border-[#2F2F2F] pt-5">
+        <div className="mt-auto flex items-center justify-end gap-3 border-t border-[var(--border-subtle)] pt-5">
           <Button
             type="button"
             variant="outlined"
             onClick={onClose}
             disabled={submitting}
-            sx={{ borderColor: '#3A3A3A', color: '#FFFFFF' }}
+            sx={{ borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}
           >
             Cancel
           </Button>

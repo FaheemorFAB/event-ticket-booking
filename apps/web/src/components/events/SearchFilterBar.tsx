@@ -1,10 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
 import { Button, Tab, Tabs, TextField } from '@mui/material';
 import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import type { EventSearchFilters } from '../../lib/api/eventsApi';
 import type { EventCategory } from '../../types/api';
+
+gsap.registerPlugin(useGSAP);
 
 interface SearchFilterBarProps {
   onApplyFilters: (filters: EventSearchFilters) => void;
@@ -13,7 +17,7 @@ interface SearchFilterBarProps {
 }
 
 /**
- * Multi-criteria Netflix-styled command bar supporting name/code search, venue,
+ * Multi-criteria StagePass command bar supporting name/code search, venue,
  * underlined category tabs (zero pills), date range, and price range filtering.
  */
 export function SearchFilterBar({
@@ -21,6 +25,7 @@ export function SearchFilterBar({
   onResetFilters,
   isLoading = false
 }: SearchFilterBarProps) {
+  const barRef = useRef<HTMLElement | null>(null);
   const [query, setQuery] = useState('');
   const [venue, setVenue] = useState('');
   const [category, setCategory] = useState<EventCategory | 'all'>('all');
@@ -29,6 +34,24 @@ export function SearchFilterBar({
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [showAdvanced, setShowAdvanced] = useState(false);
+
+  useGSAP(
+    () => {
+      if (!barRef.current) return;
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from(barRef.current, {
+          y: 12,
+          opacity: 0,
+          duration: 0.45,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity'
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: barRef }
+  );
 
   const buildPayload = (nextCategory: EventCategory | 'all' = category): EventSearchFilters => {
     return {
@@ -68,16 +91,17 @@ export function SearchFilterBar({
 
   return (
     <section
+      ref={barRef}
       aria-label="Event search and filters"
-      className="border border-white/10 bg-[#181818]/95 p-5 shadow-[0_12px_32px_rgba(0,0,0,0.35)] rounded-[4px]"
+      className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)] rounded-[4px]"
     >
-      <div className="mb-4 flex items-center justify-between gap-4 border-b border-[#2F2F2F] overflow-x-auto">
+      <div className="mb-4 flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] overflow-x-auto">
         <Tabs
           value={category}
           onChange={handleCategoryChange}
           variant="scrollable"
           scrollButtons="auto"
-          slotProps={{ indicator: { sx: { backgroundColor: '#E50914', height: 3 } } }}
+          slotProps={{ indicator: { sx: { backgroundColor: 'var(--brand-crimson)', height: 3 } } }}
           aria-label="Filter by event category"
         >
           <Tab value="all" label="All events" />
@@ -119,7 +143,11 @@ export function SearchFilterBar({
               size="small"
               onClick={() => setShowAdvanced((prev) => !prev)}
               startIcon={<SlidersHorizontal className="h-4 w-4" />}
-              sx={{ borderColor: '#2F2F2F', color: '#B3B3B3', whiteSpace: 'nowrap' }}
+              sx={{
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
+                whiteSpace: 'nowrap'
+              }}
             >
               {showAdvanced ? 'Hide Range' : 'Date & Price'}
             </Button>
@@ -140,7 +168,11 @@ export function SearchFilterBar({
               size="small"
               onClick={handleReset}
               startIcon={<RotateCcw className="h-4 w-4" />}
-              sx={{ borderColor: '#2F2F2F', color: '#FFFFFF', whiteSpace: 'nowrap' }}
+              sx={{
+                borderColor: 'var(--border-strong)',
+                color: 'var(--text-primary)',
+                whiteSpace: 'nowrap'
+              }}
             >
               Reset
             </Button>
@@ -148,7 +180,7 @@ export function SearchFilterBar({
         </div>
 
         {showAdvanced && (
-          <div className="grid grid-cols-1 gap-3 border-t border-[#2F2F2F] pt-4 sm:grid-cols-2 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 border-t border-[var(--border-subtle)] pt-4 sm:grid-cols-2 md:grid-cols-4">
             <TextField
               id="filter-start-date"
               label="From Date"

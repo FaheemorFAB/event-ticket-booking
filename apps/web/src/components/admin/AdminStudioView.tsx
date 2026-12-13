@@ -97,12 +97,12 @@ export function AdminStudioView() {
 
   return (
     <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-hairline)] pb-6 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-white">
+          <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-[var(--text-primary)]">
             Admin Studio
           </h1>
-          <p className="mt-1.5 text-sm text-[#A3A3A3]">
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
             {events.length} {events.length === 1 ? 'event' : 'events'} · {totalSeats} open seats ·{' '}
             {soldOutCount} sold out
           </p>
@@ -142,12 +142,12 @@ export function AdminStudioView() {
           animation={false}
           className="loader-deferred skeleton-calm"
           height={280}
-          sx={{ bgcolor: '#181818', borderRadius: '4px' }}
+          sx={{ bgcolor: 'var(--bg-subtle)', borderRadius: '4px' }}
         />
       ) : events.length === 0 ? (
-        <div className="border border-white/10 bg-[#181818] p-10 text-center rounded-[4px]">
-          <p className="text-base font-semibold text-white">No events configured</p>
-          <p className="mt-2 text-sm text-[#B3B3B3]">
+        <div className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-10 text-center shadow-[var(--shadow-card)] rounded-[4px]">
+          <p className="text-base font-semibold text-[var(--text-primary)]">No events configured</p>
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
             Click &ldquo;Add New Event&rdquo; to publish your first live event.
           </p>
         </div>
@@ -191,16 +191,19 @@ export function AdminStudioView() {
         slotProps={{
           paper: {
             sx: {
-              backgroundColor: '#181818',
-              border: '1px solid #2F2F2F',
+              backgroundColor: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+              border: '1px solid var(--border-subtle)',
               borderRadius: '4px'
             }
           }
         }}
       >
-        <DialogTitle className="border-b border-[#2F2F2F]">
-          <p className="text-xs text-[#E50914]">Delete event</p>
-          <p className="mt-0.5 text-lg font-bold text-white">{deleteTarget?.name}</p>
+        <DialogTitle className="border-b border-[var(--border-subtle)]">
+          <p className="text-xs text-[var(--brand-crimson)]">Delete event</p>
+          <p className="mt-0.5 text-lg font-bold text-[var(--text-primary)]">
+            {deleteTarget?.name}
+          </p>
         </DialogTitle>
         <DialogContent className="flex flex-col gap-3 pt-4">
           {deleteError && (
@@ -208,17 +211,17 @@ export function AdminStudioView() {
               {deleteError}
             </Alert>
           )}
-          <p className="text-sm text-[#B3B3B3]">
+          <p className="text-sm text-[var(--text-secondary)]">
             Deleting an event permanently removes it from the catalog. Events with existing
             bookings are protected and cannot be deleted.
           </p>
         </DialogContent>
-        <DialogActions className="border-t border-[#2F2F2F] px-6 py-4">
+        <DialogActions className="border-t border-[var(--border-subtle)] px-6 py-4">
           <Button
             variant="outlined"
             onClick={() => setDeleteTarget(null)}
             disabled={deleting}
-            sx={{ borderColor: '#3A3A3A', color: '#FFFFFF' }}
+            sx={{ borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}
           >
             Keep Event
           </Button>

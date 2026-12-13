@@ -1,11 +1,42 @@
 @layer theme, base, mui, components, utilities;
 @import "tailwindcss";
 
-:root {
+:root,
+:root[data-theme="light"] {
+  --bg-stage: #f7f5f0;
+  --bg-surface: #ffffff;
+  --bg-card: #ffffff;
+  --bg-subtle: #efece5;
+  --bg-input: #f3f1ec;
+  --bg-hover: rgba(18, 18, 18, 0.05);
+  --bg-overlay: rgba(247, 245, 240, 0.92);
+  --border-subtle: #e2ddd3;
+  --border-strong: #c8c1b4;
+  --border-hairline: rgba(18, 18, 18, 0.1);
+  --brand-crimson: #d90812;
+  --brand-crimson-hover: #b8060f;
+  --brand-crimson-pressed: #96050c;
+  --ticket-stock: #f5f2ec;
+  --ticket-ink: #121212;
+  --text-primary: #121212;
+  --text-secondary: #57534e;
+  --text-muted: #78716c;
+  --status-available: #15803d;
+  --status-warning: #b45309;
+  --status-critical: #d90812;
+  --shadow-card: 0 12px 32px rgba(18, 18, 18, 0.08);
+}
+
+:root[data-theme="dark"] {
   --bg-stage: #141414;
   --bg-surface: #181818;
-  --bg-card: #1f1f1f;
+  --bg-card: #181818;
+  --bg-subtle: #121212;
+  --bg-input: #1f1f1f;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-overlay: rgba(20, 20, 20, 0.94);
   --border-subtle: #2f2f2f;
+  --border-strong: #404040;
   --border-hairline: rgba(255, 255, 255, 0.1);
   --brand-crimson: #e50914;
   --brand-crimson-hover: #f6121d;
@@ -14,9 +45,11 @@
   --ticket-ink: #121212;
   --text-primary: #ffffff;
   --text-secondary: #b3b3b3;
+  --text-muted: #9e9e9e;
   --status-available: #46d369;
   --status-warning: #f5c518;
   --status-critical: #e50914;
+  --shadow-card: 0 18px 42px rgba(0, 0, 0, 0.45);
 }
 
 @layer base {
@@ -39,17 +72,20 @@ body {
   min-height: 100%;
   -webkit-font-smoothing: antialiased;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  transition:
+    background-color 220ms ease,
+    color 220ms ease;
 }
 
-/* Neutralize browser blue/yellow autofill highlights on dark inputs */
+/* Neutralize browser autofill highlights across Light & Dark themes */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 1000px #1f1f1f inset !important;
-  box-shadow: 0 0 0 1000px #1f1f1f inset !important;
-  -webkit-text-fill-color: #ffffff !important;
-  caret-color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-input) inset !important;
+  box-shadow: 0 0 0 1000px var(--bg-input) inset !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+  caret-color: var(--text-primary) !important;
   border-radius: 0 !important;
   transition: background-color 999999s ease-out 0s;
 }

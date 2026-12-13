@@ -3,13 +3,14 @@
 import React, { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Button } from '@mui/material';
 import { Calendar, MapPin, Ticket } from 'lucide-react';
 import { HERO_STAGE_ARTWORK, getEventArtwork } from '../../lib/artwork';
 import { formatCurrency, formatEventDateTime, isEventBookable } from '../../lib/formatters';
 import type { EventRecord } from '../../types/api';
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 interface HeroBillboardProps {
   event: EventRecord;
@@ -25,7 +26,7 @@ const CATEGORY_LABEL: Record<EventRecord['category'], string> = {
 
 /**
  * Full-bleed edge-to-edge cinema billboard matching the unauthenticated Landing hero:
- * monumental display scale, atmospheric stage lighting fade, and clean booking bar.
+ * monumental display scale, GSAP clip-wipe reveal, scrubbed scroll parallax, and clean booking bar.
  */
 export function HeroBillboard({ event, onBook }: HeroBillboardProps) {
   const heroRef = useRef<HTMLElement | null>(null);
@@ -38,14 +39,43 @@ export function HeroBillboard({ event, onBook }: HeroBillboardProps) {
       if (!heroRef.current) return;
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.hero-bg-img', {
+          scale: 1.12,
+          duration: 1.4,
+          ease: 'power2.out'
+        });
+
+        gsap.to('.hero-bg-img', {
+          yPercent: 18,
+          scale: 1.1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true
+          }
+        });
+
+        gsap.from('.hero-title-wipe', {
+          yPercent: 110,
+          skewY: 2.5,
+          duration: 0.85,
+          ease: 'power4.out',
+          clearProps: 'transform'
+        });
+
         gsap.from('.hero-reveal', {
-          y: 20,
+          y: 26,
           opacity: 0,
-          duration: 0.65,
-          stagger: 0.08,
+          duration: 0.7,
+          delay: 0.12,
+          stagger: 0.1,
           ease: 'power3.out',
           clearProps: 'transform,opacity'
         });
+
+        ScrollTrigger.refresh();
       });
       return () => mm.revert();
     },
@@ -61,15 +91,15 @@ export function HeroBillboard({ event, onBook }: HeroBillboardProps) {
         src={artwork}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[70%_50%]"
+        className="hero-bg-img pointer-events-none absolute inset-0 h-full w-full object-cover object-[70%_50%] will-change-transform"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--bg-stage)] via-[var(--bg-stage)]/35 to-black/40"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/92 via-[#0E0E0E]/45 to-black/35"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 to-transparent"
       />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-12 pt-28 sm:px-6 sm:pb-14">
@@ -82,8 +112,8 @@ export function HeroBillboard({ event, onBook }: HeroBillboardProps) {
           <span className="text-white/70">Next on stage</span>
         </p>
 
-        <h1 className="hero-reveal mt-3 max-w-[16ch] font-[family-name:var(--font-display)] text-[clamp(2.75rem,6.5vw,5.25rem)] font-extrabold leading-[0.93] tracking-[-0.035em] text-white">
-          {event.name}
+        <h1 className="mt-3 max-w-[16ch] overflow-hidden font-[family-name:var(--font-display)] text-[clamp(2.75rem,6.5vw,5.25rem)] font-extrabold leading-[0.95] tracking-[-0.035em] text-white">
+          <span className="hero-title-wipe block">{event.name}</span>
         </h1>
 
         <div className="hero-reveal mt-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">

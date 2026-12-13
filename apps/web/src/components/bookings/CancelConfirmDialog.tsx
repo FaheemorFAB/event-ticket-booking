@@ -55,15 +55,16 @@ export function CancelConfirmDialog({
       slotProps={{
         paper: {
           sx: {
-            backgroundColor: '#181818',
-            border: '1px solid #2F2F2F',
+            backgroundColor: 'var(--bg-surface)',
+            color: 'var(--text-primary)',
+            border: '1px solid var(--border-subtle)',
             borderRadius: '4px'
           }
         }
       }}
     >
-      <DialogTitle className="border-b border-[#2F2F2F]">
-        <p className="text-lg font-bold text-white">Cancel this reservation?</p>
+      <DialogTitle className="border-b border-[var(--border-subtle)]">
+        <p className="text-lg font-bold text-[var(--text-primary)]">Cancel this reservation?</p>
       </DialogTitle>
 
       <DialogContent className="flex flex-col gap-3 pt-4">
@@ -72,20 +73,20 @@ export function CancelConfirmDialog({
             {error}
           </Alert>
         )}
-        <p className="text-sm text-[#B3B3B3]">
-          You are cancelling <strong className="text-white">{booking.tickets}</strong> ticket(s)
-          for <strong className="text-white">{booking.event.name}</strong> (
+        <p className="text-sm text-[var(--text-secondary)]">
+          You are cancelling <strong className="text-[var(--text-primary)]">{booking.tickets}</strong>{' '}
+          ticket(s) for <strong className="text-[var(--text-primary)]">{booking.event.name}</strong> (
           <span className="font-mono">{formatCurrency(booking.totalPrice)}</span>). Seats will be
           returned immediately to public availability.
         </p>
       </DialogContent>
 
-      <DialogActions className="border-t border-[#2F2F2F] px-6 py-4">
+      <DialogActions className="border-t border-[var(--border-subtle)] px-6 py-4">
         <Button
           variant="outlined"
           onClick={onClose}
           disabled={submitting}
-          sx={{ borderColor: '#3A3A3A', color: '#FFFFFF' }}
+          sx={{ borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}
         >
           Keep Tickets
         </Button>

@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
 import { Alert, Button, Skeleton } from '@mui/material';
 import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -10,6 +12,8 @@ import { ApiClientError } from '../../lib/api/client';
 import type { BookingWithEvent } from '../../types/api';
 import { BookingLedgerRow } from './BookingLedgerRow';
 import { CancelConfirmDialog } from './CancelConfirmDialog';
+
+gsap.registerPlugin(useGSAP);
 
 interface MyBookingsViewProps {
   nowMs?: number;
@@ -20,10 +24,30 @@ interface MyBookingsViewProps {
  */
 export function MyBookingsView({ nowMs }: MyBookingsViewProps) {
   const { token, logout } = useAuth();
+  const listRef = useRef<HTMLDivElement | null>(null);
   const [bookings, setBookings] = useState<BookingWithEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [cancelTarget, setCancelTarget] = useState<BookingWithEvent | null>(null);
+
+  useGSAP(
+    () => {
+      if (!listRef.current || loading || bookings.length === 0) return;
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.ledger-row-anim', {
+          y: 14,
+          opacity: 0,
+          duration: 0.45,
+          stagger: 0.06,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity'
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: listRef, dependencies: [loading, bookings.length] }
+  );
 
   const loadBookings = useCallback(async () => {
     if (!token) return;
@@ -56,12 +80,12 @@ export function MyBookingsView({ nowMs }: MyBookingsViewProps) {
 
   return (
     <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-hairline)] pb-6 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-white">
+          <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-[var(--text-primary)]">
             My Bookings
           </h1>
-          <p className="mt-1.5 text-sm text-[#A3A3A3]">
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
             {confirmedCount} active {confirmedCount === 1 ? 'reservation' : 'reservations'} ·{' '}
             {totalTickets} {totalTickets === 1 ? 'ticket' : 'tickets'}
           </p>
@@ -91,16 +115,16 @@ export function MyBookingsView({ nowMs }: MyBookingsViewProps) {
               animation={false}
               className="skeleton-calm"
               height={120}
-              sx={{ bgcolor: '#181818', borderRadius: '4px' }}
+              sx={{ bgcolor: 'var(--bg-subtle)', borderRadius: '4px' }}
             />
           ))}
         </div>
       ) : bookings.length === 0 ? (
-        <div className="border border-white/10 bg-[#181818] p-10 text-center rounded-[4px]">
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-white">
+        <div className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-10 text-center shadow-[var(--shadow-card)] rounded-[4px]">
+          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--text-primary)]">
             No reservations yet
           </h2>
-          <p className="mt-2 text-sm text-[#B3B3B3]">
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
             Explore upcoming concerts, summits, sports, and theatre events to reserve seats.
           </p>
           <Button
@@ -115,14 +139,15 @@ export function MyBookingsView({ nowMs }: MyBookingsViewProps) {
           </Button>
         </div>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div ref={listRef} className="flex flex-col gap-4">
           {bookings.map((booking) => (
-            <BookingLedgerRow
-              key={booking.id}
-              booking={booking}
-              onRequestCancel={setCancelTarget}
-              nowMs={nowMs}
-            />
+            <div key={booking.id} className="ledger-row-anim">
+              <BookingLedgerRow
+                booking={booking}
+                onRequestCancel={setCancelTarget}
+                nowMs={nowMs}
+              />
+            </div>
           ))}
         </div>
       )}

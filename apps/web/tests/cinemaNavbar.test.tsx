@@ -82,4 +82,31 @@ describe('CinemaNavbar', () => {
     expect(screen.getByRole('link', { name: /admin studio/i })).toBeInTheDocument();
     expect(screen.getByText('Admin')).toBeInTheDocument();
   });
+
+  it('renders an accessible Light/Dark mode toggle button when ThemeModeProvider is active', async () => {
+    const { ThemeModeProvider } = await import('../src/context/ThemeModeContext');
+    render(
+      <ThemeModeProvider>
+        <ThemeProvider theme={netflixTheme}>
+          <AuthContext.Provider
+            value={{
+              user: null,
+              token: null,
+              isLoading: false,
+              login: vi.fn(),
+              register: vi.fn(),
+              logout: vi.fn()
+            }}
+          >
+            <CinemaNavbar />
+          </AuthContext.Provider>
+        </ThemeProvider>
+      </ThemeModeProvider>
+    );
+
+    const toggle = screen.getByRole('button', { name: /switch to dark theme/i });
+    expect(toggle).toBeInTheDocument();
+    await userEvent.click(toggle);
+    expect(screen.getByRole('button', { name: /switch to light theme/i })).toBeInTheDocument();
+  });
 });

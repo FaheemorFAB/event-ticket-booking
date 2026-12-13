@@ -69,16 +69,17 @@ export function AddSeatsDialog({
       slotProps={{
         paper: {
           sx: {
-            backgroundColor: '#181818',
-            border: '1px solid #2F2F2F',
+            backgroundColor: 'var(--bg-surface)',
+            color: 'var(--text-primary)',
+            border: '1px solid var(--border-subtle)',
             borderRadius: '4px'
           }
         }
       }}
     >
-      <DialogTitle className="border-b border-[#2F2F2F]">
-        <p className="text-xs text-[#9E9E9E]">Add seats</p>
-        <p className="mt-0.5 text-lg font-bold text-white">{event.name}</p>
+      <DialogTitle className="border-b border-[var(--border-subtle)]">
+        <p className="text-xs text-[var(--text-secondary)]">Add seats</p>
+        <p className="mt-0.5 text-lg font-bold text-[var(--text-primary)]">{event.name}</p>
       </DialogTitle>
 
       <DialogContent className="flex flex-col gap-4 pt-4">
@@ -88,8 +89,9 @@ export function AddSeatsDialog({
           </Alert>
         )}
 
-        <p className="text-sm text-[#B3B3B3]">
-          Current seats available: <strong className="text-white">{event.seatsAvailable}</strong>
+        <p className="text-sm text-[var(--text-secondary)]">
+          Current seats available:{' '}
+          <strong className="text-[var(--text-primary)]">{event.seatsAvailable}</strong>
         </p>
 
         <div className="grid grid-cols-2 gap-2">
@@ -101,8 +103,9 @@ export function AddSeatsDialog({
               size="small"
               onClick={() => setSeatsInput(String(preset))}
               sx={{
-                borderColor: seatsInput === String(preset) ? '#E50914' : '#2F2F2F',
-                color: '#FFFFFF'
+                borderColor:
+                  seatsInput === String(preset) ? 'var(--brand-crimson)' : 'var(--border-subtle)',
+                color: 'var(--text-primary)'
               }}
             >
               +{preset} Seats
@@ -121,12 +124,12 @@ export function AddSeatsDialog({
         />
       </DialogContent>
 
-      <DialogActions className="border-t border-[#2F2F2F] px-6 py-4">
+      <DialogActions className="border-t border-[var(--border-subtle)] px-6 py-4">
         <Button
           variant="outlined"
           onClick={onClose}
           disabled={submitting}
-          sx={{ borderColor: '#3A3A3A', color: '#FFFFFF' }}
+          sx={{ borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}
         >
           Cancel
         </Button>

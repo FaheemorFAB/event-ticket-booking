@@ -18,18 +18,18 @@ export default function RegisterPage() {
   }, [isLoading, user, router]);
 
   return (
-    <main className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden px-4 py-12">
+    <main className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden bg-[var(--bg-stage)] px-4 py-12">
+      <ShaderSpotlightBackdrop intensity="high" className="opacity-35" />
       <img
         src={HERO_STAGE_ARTWORK}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#141414]/80 via-[#141414]/70 to-[#141414]"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[var(--bg-stage)]/90 via-[var(--bg-stage)]/82 to-[var(--bg-stage)]"
       />
-      <ShaderSpotlightBackdrop intensity="high" className="opacity-70 mix-blend-screen" />
       <div className="relative z-10 flex w-full max-w-md flex-col items-center">
         <AuthFormCard initialMode="register" onSuccess={() => router.push('/')} />
       </div>

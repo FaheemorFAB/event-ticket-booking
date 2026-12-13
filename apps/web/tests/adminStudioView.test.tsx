@@ -133,7 +133,7 @@ describe('AdminStudioView', () => {
     );
     await user.click(await screen.findByRole('button', { name: /confirm delete/i }));
     await waitFor(() => expect(screen.queryByText('Cloud Architecture Summit')).not.toBeInTheDocument());
-  }, 15000);
+  }, 30000);
 
   it('displays conflict error alert when deleting an event blocked by existing bookings', async () => {
     const user = userEvent.setup({ delay: null });

@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
 import { Alert, Button, Dialog, DialogContent, DialogTitle, IconButton } from '@mui/material';
 import { Minus, Plus, Ticket, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -11,6 +13,8 @@ import { formatCurrency, formatEventDateTime } from '../../lib/formatters';
 import type { BookingWithEvent, EventRecord } from '../../types/api';
 import { TicketStubReceipt } from '../visual/TicketStubReceipt';
 
+gsap.registerPlugin(useGSAP);
+
 interface BookingModalProps {
   event: EventRecord | null;
   open: boolean;
@@ -20,7 +24,7 @@ interface BookingModalProps {
 
 /**
  * Cinema-styled ticket selection dialog displaying event key-art, bounded quantity stepper,
- * transparent itemized subtotal, and real-time total pricing.
+ * transparent itemized subtotal, and real-time total pricing with tactile GSAP feedback.
  */
 export function BookingModal({
   event,
@@ -29,6 +33,8 @@ export function BookingModal({
   onBookingConfirmed
 }: BookingModalProps) {
   const { token, logout } = useAuth();
+  const countRef = useRef<HTMLSpanElement | null>(null);
+  const totalRef = useRef<HTMLParagraphElement | null>(null);
   const [tickets, setTickets] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -39,6 +45,38 @@ export function BookingModal({
     setErrorMessage(null);
     setConfirmedBooking(null);
   }, [event?.id, open]);
+
+  useGSAP(
+    () => {
+      if (!open || confirmedBooking) return;
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        if (countRef.current) {
+          gsap.fromTo(
+            countRef.current,
+            { scale: 1.35, y: -4 },
+            { scale: 1, y: 0, duration: 0.28, ease: 'back.out(2.2)', clearProps: 'transform' }
+          );
+        }
+        if (totalRef.current) {
+          gsap.fromTo(
+            totalRef.current,
+            { scale: 0.92, y: 4, opacity: 0.7 },
+            {
+              scale: 1,
+              y: 0,
+              opacity: 1,
+              duration: 0.28,
+              ease: 'back.out(2)',
+              clearProps: 'transform,opacity'
+            }
+          );
+        }
+      });
+      return () => mm.revert();
+    },
+    { dependencies: [tickets, open, confirmedBooking] }
+  );
 
   if (!event) return null;
 
@@ -80,27 +118,28 @@ export function BookingModal({
       slotProps={{
         paper: {
           sx: {
-            backgroundColor: '#161616',
-            border: '1px solid rgba(255, 255, 255, 0.12)',
+            backgroundColor: 'var(--bg-surface)',
+            color: 'var(--text-primary)',
+            border: '1px solid var(--border-hairline)',
             borderRadius: '4px',
             overflow: 'hidden'
           }
         }
       }}
     >
-      <DialogTitle className="flex items-center justify-between border-b border-white/[0.08] bg-[#121212] px-6 py-4">
+      <DialogTitle className="flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-6 py-4">
         <div>
-          <p className="text-xs font-medium text-[#9E9E9E]">
+          <p className="text-xs font-medium text-[var(--text-secondary)]">
             {confirmedBooking ? 'Booking confirmation' : 'Select tickets'}
           </p>
-          <p className="mt-0.5 font-[family-name:var(--font-display)] text-xl font-bold text-white">
+          <p className="mt-0.5 font-[family-name:var(--font-display)] text-xl font-bold text-[var(--text-primary)]">
             {event.name}
           </p>
         </div>
         <IconButton
           aria-label="Close booking dialog"
           onClick={onClose}
-          sx={{ color: '#B3B3B3', borderRadius: '2px' }}
+          sx={{ color: 'var(--text-secondary)', borderRadius: '2px' }}
         >
           <X className="h-5 w-5" />
         </IconButton>
@@ -111,12 +150,12 @@ export function BookingModal({
           <TicketStubReceipt booking={confirmedBooking} onDone={onClose} />
         ) : (
           <div className="flex flex-col gap-5 pt-2">
-            <div className="relative overflow-hidden border border-white/[0.08] bg-[#101010] rounded-[4px]">
+            <div className="relative overflow-hidden border border-white/10 bg-[#101010] text-white rounded-[4px]">
               <img
                 src={artwork.src}
                 alt=""
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
               />
               <div
                 aria-hidden="true"
@@ -124,14 +163,14 @@ export function BookingModal({
               />
               <div className="relative z-10 grid grid-cols-2 gap-3 p-4">
                 <div>
-                  <p className="text-xs text-[#9E9E9E]">Venue &amp; date</p>
+                  <p className="text-xs text-white/60">Venue &amp; date</p>
                   <p className="mt-1 text-sm font-medium text-white">{event.venue}</p>
-                  <p className="mt-0.5 text-xs text-[#D4D4D4]">
+                  <p className="mt-0.5 text-xs text-white/80">
                     {formatEventDateTime(event.dateTime)}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-[#9E9E9E]">Per ticket</p>
+                  <p className="text-xs text-white/60">Per ticket</p>
                   <p className="mt-1 text-base font-bold tabular-nums text-white">
                     {formatCurrency(event.ticketPrice)}
                   </p>
@@ -146,17 +185,21 @@ export function BookingModal({
               <Alert
                 severity="error"
                 role="alert"
-                className="border border-[#E50914]/50 bg-[#E50914]/10 text-white"
+                className="border border-[var(--brand-crimson)]/40 bg-[var(--brand-crimson)]/10 text-[var(--text-primary)]"
               >
                 {errorMessage}
               </Alert>
             )}
 
-            <div className="flex flex-col gap-3 border border-white/[0.08] bg-[#1B1B1B] p-4 rounded-[4px]">
+            <div className="flex flex-col gap-3 border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 rounded-[4px]">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-semibold text-white">Ticket quantity</p>
-                  <p className="text-xs text-[#9E9E9E]">Up to {maxSeats} seats remaining</p>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">
+                    Ticket quantity
+                  </p>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Up to {maxSeats} seats remaining
+                  </p>
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -164,14 +207,20 @@ export function BookingModal({
                     aria-label="Decrease tickets"
                     disabled={tickets <= 1 || submitting}
                     onClick={() => setTickets((prev) => Math.max(1, prev - 1))}
-                    sx={{ border: '1px solid #3A3A3A', borderRadius: '2px', color: '#FFFFFF' }}
+                    sx={{
+                      border: '1px solid var(--border-strong)',
+                      borderRadius: '2px',
+                      color: 'var(--text-primary)',
+                      backgroundColor: 'var(--bg-surface)'
+                    }}
                   >
                     <Minus className="h-4 w-4" />
                   </IconButton>
 
                   <span
+                    ref={countRef}
                     data-testid="ticket-count"
-                    className="w-8 text-center text-lg font-bold tabular-nums text-white"
+                    className="inline-block w-8 text-center text-lg font-bold tabular-nums text-[var(--text-primary)]"
                   >
                     {tickets}
                   </span>
@@ -180,7 +229,12 @@ export function BookingModal({
                     aria-label="Increase tickets"
                     disabled={tickets >= maxSeats || submitting}
                     onClick={() => setTickets((prev) => Math.min(maxSeats, prev + 1))}
-                    sx={{ border: '1px solid #3A3A3A', borderRadius: '2px', color: '#FFFFFF' }}
+                    sx={{
+                      border: '1px solid var(--border-strong)',
+                      borderRadius: '2px',
+                      color: 'var(--text-primary)',
+                      backgroundColor: 'var(--bg-surface)'
+                    }}
                   >
                     <Plus className="h-4 w-4" />
                   </IconButton>
@@ -189,23 +243,24 @@ export function BookingModal({
 
               <div
                 data-testid="pass-strip"
-                className="flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs text-[#B3B3B3]"
+                className="flex items-center justify-between border-t border-[var(--border-hairline)] pt-3 text-xs text-[var(--text-secondary)]"
               >
                 <span>
                   {tickets} × {formatCurrency(event.ticketPrice)}
                 </span>
-                <span className="tabular-nums font-medium text-white">
+                <span className="tabular-nums font-medium text-[var(--text-primary)]">
                   {tickets === 1 ? '1 guest' : `${tickets} guests`}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-white/[0.08] pt-4">
+            <div className="flex items-center justify-between border-t border-[var(--border-hairline)] pt-4">
               <div>
-                <p className="text-xs text-[#9E9E9E]">Total</p>
+                <p className="text-xs text-[var(--text-secondary)]">Total</p>
                 <p
+                  ref={totalRef}
                   data-testid="booking-total-due"
-                  className="text-2xl font-bold tabular-nums text-white"
+                  className="text-2xl font-bold tabular-nums text-[var(--text-primary)]"
                 >
                   {formatCurrency(totalPrice)}
                 </p>
