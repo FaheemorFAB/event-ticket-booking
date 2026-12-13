@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ThemeProvider } from '@mui/material/styles';
 import { describe, expect, it, vi } from 'vitest';
@@ -41,6 +41,10 @@ describe('EventCard', () => {
     expect(posterImg).toHaveAttribute('src', '/images/category-concert.jpg');
     expect(screen.getByText(/Concert/i)).toBeInTheDocument();
     expect(screen.queryByTestId('event-date-tile')).not.toBeInTheDocument();
+
+    const card = container.querySelector('article')!;
+    fireEvent.mouseEnter(card);
+    fireEvent.mouseLeave(card);
 
     const bookButton = screen.getByRole('button', { name: /book/i });
     expect(bookButton).toBeEnabled();

@@ -92,6 +92,15 @@ describe('EventDiscoveryDashboard', () => {
     expect(screen.getAllByText('Systems Craft Summit')).not.toHaveLength(0);
     expect(container.innerHTML).not.toContain('rounded-full');
 
+    const scrollBySpy = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, 'scrollBy', {
+      configurable: true,
+      value: scrollBySpy
+    });
+    await userEvent.click(screen.getByRole('button', { name: /scroll all upcoming events right/i }));
+    await userEvent.click(screen.getByRole('button', { name: /scroll all upcoming events left/i }));
+    expect(scrollBySpy).toHaveBeenCalledTimes(2);
+
     await userEvent.type(screen.getByLabelText(/search events/i), 'Nonexistent');
     await userEvent.click(screen.getByRole('button', { name: /apply filters/i }));
 
