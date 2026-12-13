@@ -208,6 +208,7 @@ npm run build
 StagePass is pre-configured for unified single-domain Netlify deployment via root [netlify.toml](netlify.toml) and [netlify/functions/api.mts](netlify/functions/api.mts):
 - **Frontend (`apps/web`):** Deployed with `@netlify/plugin-nextjs` (OpenNext runtime) publishing `apps/web/.next`.
 - **Backend (`/api/*`):** Routed to `/.netlify/functions/api` (`serverless-http` wrapping the shared Express runtime in `apps/api/src/runtime.ts`), keeping DB pooling and Supabase JWT checks intact on the same origin.
+- **Environment & Secret Hygiene:** All live Supabase credentials (`DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`) and production deployment secrets were configured **manually** by the author directly in local untracked `.env` / `.env.local` files and the Netlify Site Environment UI—never stored or committed in Git history.
 - **Netlify Environment Variables (Site Configuration -> Environment variables):**
   - `DATABASE_URL` (use Supabase **Session Pooler** URI with `DATABASE_SSL=true` for IPv4 serverless reachability)
   - `DATABASE_SSL=true`
@@ -274,4 +275,4 @@ Using AI under strict engineering guardrails—sprint-by-sprint chunked PR revie
 
 ## Prompt History
 
-The complete, unedited AI session transcript used to build StagePass is archived in raw JSONL format under [prompts/antigravity-session-948b4840.jsonl](prompts/antigravity-session-948b4840.jsonl), with only local filesystem home paths (`<LOCAL_HOME>`) and personal email addresses (`<REDACTED_EMAIL>`) redacted.
+The complete, unedited AI session transcript used to build StagePass is archived in raw JSONL format under [prompts/antigravity-session-948b4840.jsonl](prompts/antigravity-session-948b4840.jsonl). Only sensitive credentials (`<REDACTED_*_MANUALLY_CONFIGURED>` for manually provisioned env keys, database passwords, and JWT secrets), proxy/bearer tokens (`<REDACTED_*_TOKEN>`), personal emails (`<REDACTED_EMAIL>`), org identifiers (`<REDACTED_ORG_ID>`), and local filesystem paths (`<LOCAL_HOME>`) have been redacted in accordance with the assessment guidelines.
