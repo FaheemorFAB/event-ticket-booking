@@ -86,16 +86,25 @@ export function EventDiscoveryDashboard() {
   const featuredEvent = events.find((e) => e.seatsAvailable > 0) ?? events[0] ?? null;
 
   return (
-    <main className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6">
-      {!loading && featuredEvent && !isFiltered && (
-        <HeroBillboard event={featuredEvent} onBook={setSelectedEvent} />
+    <main className="flex flex-col bg-[var(--bg-stage)]">
+      {loading && !isFiltered ? (
+        <Skeleton
+          variant="rectangular"
+          animation={false}
+          className="loader-deferred skeleton-calm h-[460px] w-full sm:h-[540px]"
+          sx={{ bgcolor: '#181818', borderRadius: 0 }}
+        />
+      ) : (
+        featuredEvent &&
+        !isFiltered && <HeroBillboard event={featuredEvent} onBook={setSelectedEvent} />
       )}
 
-      <SearchFilterBar
-        onApplyFilters={handleApplyFilters}
-        onResetFilters={loadAllUpcoming}
-        isLoading={loading}
-      />
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6">
+        <SearchFilterBar
+          onApplyFilters={handleApplyFilters}
+          onResetFilters={loadAllUpcoming}
+          isLoading={loading}
+        />
 
       {error && (
         <Alert
@@ -112,13 +121,15 @@ export function EventDiscoveryDashboard() {
       )}
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="loader-deferred grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
             <Skeleton
               key={idx}
               variant="rectangular"
-              height={260}
-              sx={{ bgcolor: '#1F1F1F', borderRadius: '4px' }}
+              animation={false}
+              className="skeleton-calm"
+              height={320}
+              sx={{ bgcolor: '#181818', borderRadius: '4px' }}
             />
           ))}
         </div>
@@ -169,12 +180,13 @@ export function EventDiscoveryDashboard() {
         </div>
       )}
 
-      <BookingModal
-        event={selectedEvent}
-        open={Boolean(selectedEvent)}
-        onClose={() => setSelectedEvent(null)}
-        onBookingConfirmed={handleBookingConfirmed}
-      />
+        <BookingModal
+          event={selectedEvent}
+          open={Boolean(selectedEvent)}
+          onClose={() => setSelectedEvent(null)}
+          onBookingConfirmed={handleBookingConfirmed}
+        />
+      </div>
     </main>
   );
 }

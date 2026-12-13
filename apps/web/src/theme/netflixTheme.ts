@@ -77,6 +77,17 @@ export const netflixTheme = createTheme({
         }
       }
     },
+    MuiInputLabel: {
+      styleOverrides: {
+        outlined: {
+          '&.MuiInputLabel-shrink': {
+            backgroundColor: '#181818',
+            paddingInline: '6px',
+            marginLeft: '-4px'
+          }
+        }
+      }
+    },
     MuiOutlinedInput: {
       styleOverrides: {
         root: {

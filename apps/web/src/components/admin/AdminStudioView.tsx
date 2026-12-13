@@ -139,8 +139,10 @@ export function AdminStudioView() {
       {loading ? (
         <Skeleton
           variant="rectangular"
+          animation={false}
+          className="loader-deferred skeleton-calm"
           height={280}
-          sx={{ bgcolor: '#1F1F1F', borderRadius: '4px' }}
+          sx={{ bgcolor: '#181818', borderRadius: '4px' }}
         />
       ) : events.length === 0 ? (
         <div className="border border-white/10 bg-[#181818] p-10 text-center rounded-[4px]">

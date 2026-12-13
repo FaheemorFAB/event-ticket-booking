@@ -83,13 +83,15 @@ export function MyBookingsView({ nowMs }: MyBookingsViewProps) {
       )}
 
       {loading ? (
-        <div className="flex flex-col gap-4">
+        <div className="loader-deferred flex flex-col gap-4">
           {Array.from({ length: 3 }).map((_, i) => (
             <Skeleton
               key={i}
               variant="rectangular"
+              animation={false}
+              className="skeleton-calm"
               height={120}
-              sx={{ bgcolor: '#1F1F1F', borderRadius: '4px' }}
+              sx={{ bgcolor: '#181818', borderRadius: '4px' }}
             />
           ))}
         </div>

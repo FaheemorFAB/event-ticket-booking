@@ -41,6 +41,48 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
+/* Neutralize browser blue/yellow autofill highlights on dark inputs */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #1f1f1f inset !important;
+  box-shadow: 0 0 0 1000px #1f1f1f inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+  border-radius: 0 !important;
+  transition: background-color 999999s ease-out 0s;
+}
+
+@keyframes stagepassDelayedFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes stagepassCalmShimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+/* Grace period prevents sub-220ms flash during cached auth/lazy transitions */
+.loader-deferred {
+  opacity: 0;
+  animation: stagepassDelayedFade 280ms ease-out 220ms forwards;
+}
+
+.skeleton-calm {
+  animation: stagepassCalmShimmer 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -26,9 +26,11 @@ export function ProtectedRoute({ children, requireAdmin = false }: ProtectedRout
 
   if (isLoading) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 bg-[#141414]">
-        <CircularProgress size={32} sx={{ color: '#E50914' }} />
-        <p className="text-sm text-[#B3B3B3]">Verifying StagePass session...</p>
+      <div className="flex min-h-[60vh] flex-col items-center justify-center bg-[#141414]">
+        <div className="loader-deferred flex flex-col items-center gap-4">
+          <CircularProgress size={28} sx={{ color: '#E50914' }} />
+          <p className="text-sm text-[#B3B3B3]">Verifying StagePass session...</p>
+        </div>
       </div>
     );
   }
