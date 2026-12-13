@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
+import gsap from 'gsap';
 import { Button } from '@mui/material';
 import { MapPin, Ticket } from 'lucide-react';
 import { getEventArtwork } from '../../lib/artwork';
@@ -26,10 +27,12 @@ const CATEGORY_LABEL: Record<EventRecord['category'], string> = {
 };
 
 /**
- * Clean typography-first event card inspired by DICE and MUBI across Light & Dark themes:
+ * Clean typography-first event card with tactile GSAP hover lift and poster zoom:
  * unobstructed 16:9 key art, scannable schedule and venue hierarchy, price, and calm action state.
  */
 export function EventCard({ event, onBook, nowMs }: EventCardProps) {
+  const cardRef = useRef<HTMLElement | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const { bookable, reason } = isEventBookable(event, nowMs);
   const accentColor = getCategoryAccentColor(event.category);
   const artwork = getEventArtwork(event.category);
@@ -40,14 +43,60 @@ export function EventCard({ event, onBook, nowMs }: EventCardProps) {
         ? 'var(--status-warning)'
         : 'var(--status-available)';
 
+  const handleMouseEnter = () => {
+    if (
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    if (cardRef.current) {
+      gsap.to(cardRef.current, { y: -6, duration: 0.3, ease: 'power2.out' });
+    }
+    if (imgRef.current) {
+      gsap.to(imgRef.current, { scale: 1.07, duration: 0.55, ease: 'power2.out' });
+    }
+  };
+
+  const handleMouseLeave = () => {
+    if (
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    if (cardRef.current) {
+      gsap.to(cardRef.current, {
+        y: 0,
+        duration: 0.35,
+        ease: 'power3.out',
+        clearProps: 'transform'
+      });
+    }
+    if (imgRef.current) {
+      gsap.to(imgRef.current, {
+        scale: 1,
+        duration: 0.45,
+        ease: 'power3.out',
+        clearProps: 'transform'
+      });
+    }
+  };
+
   return (
-    <article className="group flex h-full flex-col justify-between overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-card)] shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-strong)] rounded-[4px]">
+    <article
+      ref={cardRef}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      className="group flex h-full flex-col justify-between overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-card)] shadow-[var(--shadow-card)] transition-colors duration-300 hover:border-[var(--border-strong)] rounded-[4px]"
+    >
       <div>
         <div className="relative aspect-video w-full overflow-hidden bg-[#101010]">
           <img
+            ref={imgRef}
             src={artwork.src}
             alt={`${event.name} — ${artwork.alt}`}
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            className="h-full w-full object-cover will-change-transform"
           />
           <div
             aria-hidden="true"

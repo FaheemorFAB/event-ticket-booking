@@ -33,12 +33,22 @@ export function TicketStubReceipt({ booking, onDone }: TicketStubReceiptProps) {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('.stub-reveal', {
-          y: 14,
+          y: 24,
           opacity: 0,
-          duration: 0.4,
-          stagger: 0.07,
+          scale: 0.96,
+          duration: 0.48,
+          stagger: 0.08,
           ease: 'power3.out',
           clearProps: 'transform,opacity'
+        });
+        gsap.from('.barcode-bar', {
+          scaleY: 0,
+          transformOrigin: 'bottom',
+          duration: 0.35,
+          delay: 0.2,
+          stagger: 0.025,
+          ease: 'power2.out',
+          clearProps: 'transform'
         });
       });
       return () => mm.revert();
@@ -92,7 +102,7 @@ export function TicketStubReceipt({ booking, onDone }: TicketStubReceiptProps) {
               {BARCODE_WIDTHS.map((w, index) => (
                 <span
                   key={index}
-                  className="bg-[var(--text-primary)]/80"
+                  className="barcode-bar bg-[var(--text-primary)]/80"
                   style={{ width: `${w}px` }}
                 />
               ))}

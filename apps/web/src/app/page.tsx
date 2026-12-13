@@ -70,70 +70,132 @@ function Landing() {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('.land-hero-bg', {
-          scale: 1.07,
-          duration: 1.4,
-          ease: 'power2.out',
+          scale: 1.12,
+          duration: 1.5,
+          ease: 'power2.out'
+        });
+
+        gsap.to('.land-hero-bg', {
+          yPercent: 20,
+          scale: 1.1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.land-hero',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true
+          }
+        });
+
+        gsap.from('.land-line', {
+          yPercent: 115,
+          skewY: 3,
+          duration: 0.95,
+          stagger: 0.14,
+          ease: 'power4.out',
           clearProps: 'transform'
         });
+
         gsap.from('.land-in', {
-          y: 26,
+          y: 34,
           opacity: 0,
-          duration: 0.75,
-          stagger: 0.1,
+          duration: 0.85,
+          delay: 0.28,
+          stagger: 0.12,
           ease: 'power3.out',
           clearProps: 'transform,opacity'
         });
-        gsap.from('.mood-card', {
-          y: 26,
-          scale: 0.985,
-          duration: 0.65,
-          stagger: 0.08,
+
+        gsap.from('.mood-heading', {
+          y: 38,
+          opacity: 0,
+          duration: 0.75,
           ease: 'power3.out',
-          clearProps: 'transform',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.mood-section',
+            start: 'top 86%',
+            once: true
+          }
+        });
+
+        gsap.from('.mood-card', {
+          y: 52,
+          opacity: 0,
+          scale: 0.94,
+          duration: 0.8,
+          stagger: 0.13,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: '.mood-grid',
-            start: 'top 90%',
+            start: 'top 86%',
             once: true
           }
         });
+
         gsap.from('.promise-row', {
-          y: 18,
-          duration: 0.55,
-          stagger: 0.08,
-          ease: 'power2.out',
-          clearProps: 'transform',
+          x: -24,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.14,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: '.promises-list',
-            start: 'top 90%',
+            start: 'top 86%',
             once: true
           }
         });
+
         gsap.from('.closing-band-in', {
-          y: 22,
-          duration: 0.6,
+          y: 44,
+          opacity: 0,
+          duration: 0.75,
           ease: 'power3.out',
-          clearProps: 'transform',
+          clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: '.closing-band',
-            start: 'top 92%',
+            start: 'top 96%',
             once: true
           }
         });
+
+        ScrollTrigger.refresh();
       });
       return () => mm.revert();
     },
     { scope: rootRef }
   );
 
+  const handleMoodEnter = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.to(e.currentTarget, {
+      y: -6,
+      duration: 0.35,
+      ease: 'power2.out'
+    });
+  };
+
+  const handleMoodLeave = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.to(e.currentTarget, {
+      y: 0,
+      duration: 0.4,
+      ease: 'power3.out',
+      clearProps: 'transform'
+    });
+  };
+
   return (
     <main ref={rootRef} className="bg-[var(--bg-stage)] text-[var(--text-primary)]">
       {/* Hero */}
-      <section className="relative flex min-h-[calc(100svh-4rem)] items-end overflow-hidden bg-[#0F0F0F] text-white">
+      <section className="land-hero relative flex min-h-[calc(100svh-4rem)] items-end overflow-hidden bg-[#0F0F0F] text-white">
         <img
           src={HERO_STAGE_ARTWORK}
           alt=""
           aria-hidden="true"
-          className="land-hero-bg absolute inset-0 h-full w-full object-cover object-[70%_50%]"
+          className="land-hero-bg absolute inset-0 h-full w-full object-cover object-[70%_50%] will-change-transform"
         />
         <div
           aria-hidden="true"
@@ -145,8 +207,16 @@ function Landing() {
         />
 
         <div className="relative mx-auto w-full max-w-7xl px-6 pb-14 pt-32 sm:pb-20">
-          <h1 className="land-in max-w-[11ch] font-[family-name:var(--font-display)] text-[clamp(3.4rem,11vw,9rem)] font-extrabold leading-[0.88] tracking-[-0.045em]">
-            Go see something <span className="text-[var(--brand-crimson)]">live.</span>
+          <h1 className="max-w-[11ch] font-[family-name:var(--font-display)] text-[clamp(3.4rem,11vw,9rem)] font-extrabold leading-[0.9] tracking-[-0.045em]">
+            <span className="block overflow-hidden">
+              <span className="land-line block">Go see </span>
+            </span>
+            {' '}
+            <span className="block overflow-hidden">
+              <span className="land-line block">
+                something <span className="text-[var(--brand-crimson)]">live.</span>
+              </span>
+            </span>
           </h1>
 
           <div className="mt-10 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
@@ -187,8 +257,8 @@ function Landing() {
       </section>
 
       {/* What's on */}
-      <section className="mx-auto max-w-7xl px-6 py-24 sm:py-32">
-        <div className="mb-12 flex flex-col gap-3 sm:mb-16">
+      <section className="mood-section mx-auto max-w-7xl px-6 py-24 sm:py-32">
+        <div className="mood-heading mb-12 flex flex-col gap-3 sm:mb-16">
           <h2 className="max-w-[16ch] font-[family-name:var(--font-display)] text-4xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-6xl">
             Whatever you’re in the mood for
           </h2>
@@ -202,7 +272,9 @@ function Landing() {
             <Link
               key={category}
               href="/login"
-              className={`mood-card group relative block min-h-[300px] overflow-hidden rounded-[4px] bg-[#141414] text-white shadow-[var(--shadow-card)] md:min-h-[440px] ${span}`}
+              onMouseEnter={handleMoodEnter}
+              onMouseLeave={handleMoodLeave}
+              className={`mood-card group relative block min-h-[300px] overflow-hidden rounded-[4px] bg-[#141414] text-white shadow-[var(--shadow-card)] will-change-transform md:min-h-[440px] ${span}`}
             >
               <img
                 src={getEventArtwork(category).src}

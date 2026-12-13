@@ -1,15 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import gsap from 'gsap';
 import { Button, Drawer, IconButton } from '@mui/material';
 import { LogOut, Menu, Moon, ShieldCheck, Sun, Ticket, X } from 'lucide-react';
 import { useOptionalAuth } from '../../context/AuthContext';
 import { useOptionalThemeMode } from '../../context/ThemeModeContext';
 
 /**
- * Sticky StagePass navigation header with role-aware links, Light/Dark theme toggle,
+ * Sticky StagePass navigation header with role-aware links, animated Light/Dark theme toggle,
  * clean typographic identity (zero pills), and mobile slide-over navigation drawer.
  */
 export function CinemaNavbar() {
@@ -17,7 +18,24 @@ export function CinemaNavbar() {
   const router = useRouter();
   const { user, logout } = useOptionalAuth();
   const themeMode = useOptionalThemeMode();
+  const themeIconRef = useRef<HTMLSpanElement | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const handleToggleTheme = () => {
+    if (!themeMode) return;
+    themeMode.toggleMode();
+    if (
+      themeIconRef.current &&
+      typeof window !== 'undefined' &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      gsap.fromTo(
+        themeIconRef.current,
+        { rotation: -140, scale: 0.65 },
+        { rotation: 0, scale: 1, duration: 0.42, ease: 'back.out(2)', clearProps: 'transform' }
+      );
+    }
+  };
 
   const navItems = user
     ? [
@@ -39,7 +57,7 @@ export function CinemaNavbar() {
     return (
       <IconButton
         aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
-        onClick={themeMode.toggleMode}
+        onClick={handleToggleTheme}
         size="small"
         sx={{
           border: '1px solid var(--border-subtle)',
@@ -52,7 +70,9 @@ export function CinemaNavbar() {
           }
         }}
       >
-        {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+        <span ref={themeIconRef} className="inline-flex">
+          {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+        </span>
       </IconButton>
     );
   };

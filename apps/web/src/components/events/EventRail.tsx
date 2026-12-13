@@ -3,12 +3,13 @@
 import React, { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { IconButton } from '@mui/material';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { EventCard } from './EventCard';
 import type { EventRecord } from '../../types/api';
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 interface EventRailProps {
   title: string;
@@ -17,7 +18,7 @@ interface EventRailProps {
 }
 
 /**
- * Horizontal category rail with staggered GSAP card reveals and keyboard-accessible scroll paddles.
+ * Horizontal category rail with ScrollTrigger staggered card wave reveals and keyboard-accessible scroll paddles.
  */
 export function EventRail({ title, events, onBook }: EventRailProps) {
   const railRef = useRef<HTMLElement | null>(null);
@@ -28,13 +29,31 @@ export function EventRail({ title, events, onBook }: EventRailProps) {
       if (!railRef.current || events.length === 0) return;
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from('.rail-card-item', {
-          y: 16,
+        gsap.from('.rail-head', {
+          x: -20,
           opacity: 0,
-          duration: 0.45,
-          stagger: 0.06,
+          duration: 0.55,
           ease: 'power3.out',
-          clearProps: 'transform,opacity'
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: railRef.current,
+            start: 'top 92%',
+            once: true
+          }
+        });
+        gsap.from('.rail-card-item', {
+          y: 36,
+          opacity: 0,
+          scale: 0.95,
+          duration: 0.65,
+          stagger: 0.09,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: scrollerRef.current,
+            start: 'top 92%',
+            once: true
+          }
         });
       });
       return () => mm.revert();
@@ -50,7 +69,7 @@ export function EventRail({ title, events, onBook }: EventRailProps) {
 
   return (
     <section ref={railRef} className="flex flex-col gap-4">
-      <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+      <div className="rail-head flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
         <div className="flex items-baseline gap-3">
           <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             {title}

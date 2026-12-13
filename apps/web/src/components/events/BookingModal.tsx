@@ -33,6 +33,7 @@ export function BookingModal({
   onBookingConfirmed
 }: BookingModalProps) {
   const { token, logout } = useAuth();
+  const countRef = useRef<HTMLSpanElement | null>(null);
   const totalRef = useRef<HTMLParagraphElement | null>(null);
   const [tickets, setTickets] = useState(1);
   const [submitting, setSubmitting] = useState(false);
@@ -47,20 +48,30 @@ export function BookingModal({
 
   useGSAP(
     () => {
-      if (!totalRef.current || !open || confirmedBooking) return;
+      if (!open || confirmedBooking) return;
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.fromTo(
-          totalRef.current,
-          { scale: 0.94, opacity: 0.75 },
-          {
-            scale: 1,
-            opacity: 1,
-            duration: 0.24,
-            ease: 'back.out(2)',
-            clearProps: 'transform,opacity'
-          }
-        );
+        if (countRef.current) {
+          gsap.fromTo(
+            countRef.current,
+            { scale: 1.35, y: -4 },
+            { scale: 1, y: 0, duration: 0.28, ease: 'back.out(2.2)', clearProps: 'transform' }
+          );
+        }
+        if (totalRef.current) {
+          gsap.fromTo(
+            totalRef.current,
+            { scale: 0.92, y: 4, opacity: 0.7 },
+            {
+              scale: 1,
+              y: 0,
+              opacity: 1,
+              duration: 0.28,
+              ease: 'back.out(2)',
+              clearProps: 'transform,opacity'
+            }
+          );
+        }
       });
       return () => mm.revert();
     },
@@ -207,8 +218,9 @@ export function BookingModal({
                   </IconButton>
 
                   <span
+                    ref={countRef}
                     data-testid="ticket-count"
-                    className="w-8 text-center text-lg font-bold tabular-nums text-[var(--text-primary)]"
+                    className="inline-block w-8 text-center text-lg font-bold tabular-nums text-[var(--text-primary)]"
                   >
                     {tickets}
                   </span>

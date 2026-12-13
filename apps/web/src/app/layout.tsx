@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from 'next/font/google';
 import { AppProviders } from '../components/layout/AppProviders';
 import { CinemaNavbar } from '../components/layout/CinemaNavbar';
+import { ScrollProgressBar } from '../components/layout/ScrollProgressBar';
 import './globals.css';
 
 const bricolageGrotesque = Bricolage_Grotesque({
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="min-h-screen bg-[var(--bg-stage)] font-sans text-[var(--text-primary)] antialiased">
         <AppProviders>
+          <ScrollProgressBar />
           <CinemaNavbar />
           {children}
         </AppProviders>
