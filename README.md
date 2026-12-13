@@ -274,7 +274,3 @@ NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost npm run test:e2e --wor
 Using AI under strict engineering guardrails—sprint-by-sprint chunked PR reviews, mandatory failing tests before implementation, explicit domain rules, and real browser screenshot inspection—dramatically accelerated boilerplate, test coverage depth, and UI polish while keeping architectural control and code quality in human hands. Simply trusting generated code was not enough: visual inspection of rendered screenshots and strict typechecking/E2E runs caught subtle CSS cascade and framework version issues that unit tests alone missed.
 
 ---
-
-## Prompt History
-
-The complete, unedited AI session transcript used to build StagePass is archived in raw JSONL format under [prompts/antigravity-session-948b4840.jsonl](prompts/antigravity-session-948b4840.jsonl). Only sensitive credentials (`<REDACTED_*_MANUALLY_CONFIGURED>` for manually provisioned env keys, database passwords, and JWT secrets), proxy/bearer tokens (`<REDACTED_*_TOKEN>`), personal emails (`<REDACTED_EMAIL>`), org identifiers (`<REDACTED_ORG_ID>`), and local filesystem paths (`<LOCAL_HOME>`) have been redacted in accordance with the assessment guidelines.
