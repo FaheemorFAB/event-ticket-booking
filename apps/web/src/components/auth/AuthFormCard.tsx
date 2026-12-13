@@ -115,115 +115,115 @@ export function AuthFormCard({ initialMode = 'login', onSuccess }: AuthFormCardP
   return (
     <div ref={cardRef} className="flex w-full max-w-md flex-col items-center gap-6">
       <div className="text-center">
-        <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-white sm:text-5xl">
+        <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
           {mode === 'login' ? 'Welcome back' : 'Create an account'}
         </h1>
-        <p className="mt-2 text-sm text-[#B3B3B3]">
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">
           {mode === 'login'
             ? 'Sign in to discover upcoming events and manage your tickets.'
             : 'Book concerts, sports, conferences, and live theatre on StagePass.'}
         </p>
       </div>
 
-      <div className="w-full border border-white/10 bg-[#181818]/95 p-7 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-md rounded-[4px]">
-      <div className="mb-5 border-b border-white/10">
-        <Tabs
-          value={mode}
-          onChange={handleTabChange}
-          variant="fullWidth"
-          slotProps={{ indicator: { sx: { backgroundColor: '#E50914', height: 3 } } }}
-          aria-label="Authentication mode"
-        >
-          <Tab value="login" label="Sign In" />
-          <Tab value="register" label="Create Account" />
-        </Tabs>
-      </div>
+      <div className="w-full border border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 p-7 shadow-[var(--shadow-card)] backdrop-blur-md rounded-[4px]">
+        <div className="mb-5 border-b border-[var(--border-hairline)]">
+          <Tabs
+            value={mode}
+            onChange={handleTabChange}
+            variant="fullWidth"
+            slotProps={{ indicator: { sx: { backgroundColor: 'var(--brand-crimson)', height: 3 } } }}
+            aria-label="Authentication mode"
+          >
+            <Tab value="login" label="Sign In" />
+            <Tab value="register" label="Create Account" />
+          </Tabs>
+        </div>
 
-      {errorMessage && (
-        <Alert
-          severity="error"
-          role="alert"
-          className="mb-5 border border-[#E50914]/50 bg-[#E50914]/10 text-white"
-        >
-          {errorMessage}
-        </Alert>
-      )}
+        {errorMessage && (
+          <Alert
+            severity="error"
+            role="alert"
+            className="mb-5 border border-[var(--brand-crimson)]/40 bg-[var(--brand-crimson)]/10 text-[var(--text-primary)]"
+          >
+            {errorMessage}
+          </Alert>
+        )}
 
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        {mode === 'register' && (
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+          {mode === 'register' && (
+            <TextField
+              id="auth-name"
+              label="Full Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              fullWidth
+              autoComplete="name"
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <User className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
+                    </InputAdornment>
+                  )
+                }
+              }}
+            />
+          )}
+
           <TextField
-            id="auth-name"
-            label="Full Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            id="auth-email"
+            label="Email Address"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             required
             fullWidth
-            autoComplete="name"
+            autoComplete="email"
             slotProps={{
               input: {
                 startAdornment: (
                   <InputAdornment position="start">
-                    <User className="h-4 w-4 text-[#B3B3B3]" aria-hidden="true" />
+                    <Mail className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
                   </InputAdornment>
                 )
               }
             }}
           />
-        )}
 
-        <TextField
-          id="auth-email"
-          label="Email Address"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          fullWidth
-          autoComplete="email"
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Mail className="h-4 w-4 text-[#B3B3B3]" aria-hidden="true" />
-                </InputAdornment>
-              )
-            }
-          }}
-        />
-
-        <TextField
-          id="auth-password"
-          label="Password"
-          type={showPassword ? 'text' : 'password'}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          fullWidth
-          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-          helperText={mode === 'register' ? 'Minimum 8 characters' : undefined}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Lock className="h-4 w-4 text-[#B3B3B3]" aria-hidden="true" />
-                </InputAdornment>
-              ),
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    aria-label="Toggle password visibility"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    edge="end"
-                    size="small"
-                    sx={{ borderRadius: '2px', color: '#B3B3B3' }}
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </IconButton>
-                </InputAdornment>
-              )
-            }
-          }}
-        />
+          <TextField
+            id="auth-password"
+            label="Password"
+            type={showPassword ? 'text' : 'password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            fullWidth
+            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+            helperText={mode === 'register' ? 'Minimum 8 characters' : undefined}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Lock className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
+                  </InputAdornment>
+                ),
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      aria-label="Toggle password visibility"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      edge="end"
+                      size="small"
+                      sx={{ borderRadius: '2px', color: 'var(--text-secondary)' }}
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </IconButton>
+                  </InputAdornment>
+                )
+              }
+            }}
+          />
 
         <Button
           type="submit"

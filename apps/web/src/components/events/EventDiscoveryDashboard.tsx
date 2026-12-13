@@ -92,7 +92,7 @@ export function EventDiscoveryDashboard() {
           variant="rectangular"
           animation={false}
           className="loader-deferred skeleton-calm h-[460px] w-full sm:h-[540px]"
-          sx={{ bgcolor: '#181818', borderRadius: 0 }}
+          sx={{ bgcolor: 'var(--bg-subtle)', borderRadius: 0 }}
         />
       ) : (
         featuredEvent &&
@@ -129,16 +129,16 @@ export function EventDiscoveryDashboard() {
               animation={false}
               className="skeleton-calm"
               height={320}
-              sx={{ bgcolor: '#181818', borderRadius: '4px' }}
+              sx={{ bgcolor: 'var(--bg-subtle)', borderRadius: '4px' }}
             />
           ))}
         </div>
       ) : events.length === 0 ? (
-        <div className="border border-white/[0.08] bg-[#181818] p-10 text-center rounded-[4px]">
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-white">
+        <div className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-10 text-center shadow-[var(--shadow-card)] rounded-[4px]">
+          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--text-primary)]">
             No upcoming events match your search
           </h2>
-          <p className="mt-2 text-sm text-[#B3B3B3]">
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
             Adjust your date range, price window, or category selection to explore more stages.
           </p>
           {isFiltered && (
@@ -146,7 +146,7 @@ export function EventDiscoveryDashboard() {
               variant="outlined"
               onClick={loadAllUpcoming}
               className="mt-5"
-              sx={{ borderColor: '#3A3A3A', color: '#FFFFFF' }}
+              sx={{ borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}
             >
               Reset Filters
             </Button>
@@ -154,11 +154,11 @@ export function EventDiscoveryDashboard() {
         </div>
       ) : isFiltered ? (
         <section className="flex flex-col gap-4">
-          <div className="flex items-baseline gap-3 border-b border-white/[0.06] pb-3">
-            <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-white">
+          <div className="flex items-baseline gap-3 border-b border-[var(--border-hairline)] pb-3">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-[var(--text-primary)]">
               Matching Results
             </h2>
-            <span className="text-sm tabular-nums text-[#737373]">{events.length}</span>
+            <span className="text-sm tabular-nums text-[var(--text-muted)]">{events.length}</span>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {events.map((event) => (

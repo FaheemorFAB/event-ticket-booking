@@ -30,9 +30,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
+      data-theme="light"
       className={`${bricolageGrotesque.variable} ${instrumentSans.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-[#141414] font-sans text-white antialiased">
+      <body className="min-h-screen bg-[var(--bg-stage)] font-sans text-[var(--text-primary)] antialiased">
         <AppProviders>
           <CinemaNavbar />
           {children}

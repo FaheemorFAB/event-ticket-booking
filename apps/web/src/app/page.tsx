@@ -4,6 +4,7 @@ import React, { useRef } from 'react';
 import Link from 'next/link';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Button, CircularProgress } from '@mui/material';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { EventDiscoveryDashboard } from '../components/events/EventDiscoveryDashboard';
@@ -11,7 +12,7 @@ import { HERO_STAGE_ARTWORK, getEventArtwork } from '../lib/artwork';
 import { useOptionalAuth } from '../context/AuthContext';
 import type { EventCategory } from '../types/api';
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const NIGHTS: {
   category: EventCategory;
@@ -68,13 +69,55 @@ function Landing() {
       if (!rootRef.current) return;
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.land-hero-bg', {
+          scale: 1.07,
+          duration: 1.4,
+          ease: 'power2.out',
+          clearProps: 'transform'
+        });
         gsap.from('.land-in', {
-          y: 28,
+          y: 26,
           opacity: 0,
-          duration: 0.8,
-          stagger: 0.12,
+          duration: 0.75,
+          stagger: 0.1,
           ease: 'power3.out',
           clearProps: 'transform,opacity'
+        });
+        gsap.from('.mood-card', {
+          y: 26,
+          scale: 0.985,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: '.mood-grid',
+            start: 'top 90%',
+            once: true
+          }
+        });
+        gsap.from('.promise-row', {
+          y: 18,
+          duration: 0.55,
+          stagger: 0.08,
+          ease: 'power2.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: '.promises-list',
+            start: 'top 90%',
+            once: true
+          }
+        });
+        gsap.from('.closing-band-in', {
+          y: 22,
+          duration: 0.6,
+          ease: 'power3.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: '.closing-band',
+            start: 'top 92%',
+            once: true
+          }
         });
       });
       return () => mm.revert();
@@ -83,22 +126,22 @@ function Landing() {
   );
 
   return (
-    <main ref={rootRef} className="bg-[var(--bg-stage)] text-white">
+    <main ref={rootRef} className="bg-[var(--bg-stage)] text-[var(--text-primary)]">
       {/* Hero */}
-      <section className="relative flex min-h-[calc(100svh-4rem)] items-end overflow-hidden">
+      <section className="relative flex min-h-[calc(100svh-4rem)] items-end overflow-hidden bg-[#0F0F0F] text-white">
         <img
           src={HERO_STAGE_ARTWORK}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover object-[70%_50%]"
+          className="land-hero-bg absolute inset-0 h-full w-full object-cover object-[70%_50%]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[var(--bg-stage)] via-[var(--bg-stage)]/30 to-black/40"
+          className="absolute inset-0 bg-gradient-to-t from-[#0D0D0D]/92 via-[#0D0D0D]/40 to-black/35"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/25 to-transparent"
+          className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/30 to-transparent"
         />
 
         <div className="relative mx-auto w-full max-w-7xl px-6 pb-14 pt-32 sm:pb-20">
@@ -154,12 +197,12 @@ function Landing() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-5">
+        <div className="mood-grid grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-5">
           {NIGHTS.map(({ category, title, line, span }) => (
             <Link
               key={category}
               href="/login"
-              className={`group relative block min-h-[300px] overflow-hidden rounded-[4px] bg-[var(--bg-surface)] md:min-h-[440px] ${span}`}
+              className={`mood-card group relative block min-h-[300px] overflow-hidden rounded-[4px] bg-[#141414] text-white shadow-[var(--shadow-card)] md:min-h-[440px] ${span}`}
             >
               <img
                 src={getEventArtwork(category).src}
@@ -192,11 +235,11 @@ function Landing() {
           <h2 className="font-[family-name:var(--font-display)] text-4xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-5xl lg:col-span-5">
             No queues, no fuss.
           </h2>
-          <div className="lg:col-span-7">
+          <div className="promises-list lg:col-span-7">
             {PROMISES.map((p) => (
               <div
                 key={p.title}
-                className="grid gap-2 border-t-2 border-white/80 py-7 sm:grid-cols-[0.9fr_1.1fr] sm:gap-8"
+                className="promise-row grid gap-2 border-t-2 border-[var(--border-strong)] py-7 sm:grid-cols-[0.9fr_1.1fr] sm:gap-8"
               >
                 <h3 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight sm:text-2xl">
                   {p.title}
@@ -209,8 +252,8 @@ function Landing() {
       </section>
 
       {/* Closing */}
-      <section className="bg-[var(--brand-crimson)] text-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-10 px-6 py-20 sm:py-28 lg:flex-row lg:items-end lg:justify-between">
+      <section className="closing-band bg-[var(--brand-crimson)] text-white">
+        <div className="closing-band-in mx-auto flex max-w-7xl flex-col gap-10 px-6 py-20 sm:py-28 lg:flex-row lg:items-end lg:justify-between">
           <h2 className="max-w-[14ch] font-[family-name:var(--font-display)] text-5xl font-extrabold leading-[0.92] tracking-[-0.04em] sm:text-7xl">
             Your next night out starts here.
           </h2>

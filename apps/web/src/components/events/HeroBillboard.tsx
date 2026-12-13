@@ -38,6 +38,12 @@ export function HeroBillboard({ event, onBook }: HeroBillboardProps) {
       if (!heroRef.current) return;
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.hero-bg-img', {
+          scale: 1.07,
+          duration: 1.25,
+          ease: 'power2.out',
+          clearProps: 'transform'
+        });
         gsap.from('.hero-reveal', {
           y: 20,
           opacity: 0,
@@ -61,15 +67,15 @@ export function HeroBillboard({ event, onBook }: HeroBillboardProps) {
         src={artwork}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[70%_50%]"
+        className="hero-bg-img pointer-events-none absolute inset-0 h-full w-full object-cover object-[70%_50%]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--bg-stage)] via-[var(--bg-stage)]/35 to-black/40"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/92 via-[#0E0E0E]/45 to-black/35"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 to-transparent"
       />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-12 pt-28 sm:px-6 sm:pb-14">

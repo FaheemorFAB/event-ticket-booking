@@ -20,8 +20,8 @@ interface TicketStubReceiptProps {
 const BARCODE_WIDTHS = [2, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 3, 1, 2, 1, 2];
 
 /**
- * Perforated cinema ticket-stub confirmation receipt with miniature event artwork banner,
- * crisp barcode motif, GSAP slide-in reveal, and zero pill geometry.
+ * Ticket-stub confirmation receipt with miniature event artwork banner,
+ * crisp barcode motif, GSAP staggered reveal, and zero pill geometry.
  */
 export function TicketStubReceipt({ booking, onDone }: TicketStubReceiptProps) {
   const stubRef = useRef<HTMLDivElement | null>(null);
@@ -32,11 +32,13 @@ export function TicketStubReceipt({ booking, onDone }: TicketStubReceiptProps) {
       if (!stubRef.current) return;
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from(stubRef.current, {
-          y: 18,
+        gsap.from('.stub-reveal', {
+          y: 14,
           opacity: 0,
           duration: 0.4,
-          ease: 'power3.out'
+          stagger: 0.07,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity'
         });
       });
       return () => mm.revert();
@@ -46,13 +48,13 @@ export function TicketStubReceipt({ booking, onDone }: TicketStubReceiptProps) {
 
   return (
     <div ref={stubRef} className="flex flex-col gap-5">
-      <div className="overflow-hidden border border-white/15 bg-[#141414] rounded-[4px]">
-        <div className="relative flex items-center justify-between border-b border-white/10 px-5 py-4">
+      <div className="stub-reveal overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] rounded-[4px]">
+        <div className="relative flex items-center justify-between border-b border-white/10 bg-[#141414] px-5 py-4 text-white">
           <img
             src={artwork.src}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30"
           />
           <div
             aria-hidden="true"
@@ -64,48 +66,54 @@ export function TicketStubReceipt({ booking, onDone }: TicketStubReceiptProps) {
               {booking.status === 'confirmed' ? 'Confirmed' : 'Cancelled'}
             </span>
           </div>
-          <span className="relative z-10 text-xs text-[#D4D4D4]">
+          <span className="relative z-10 text-xs text-white/80">
             {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}
           </span>
         </div>
 
-        <div className="p-5">
-          <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-white">
+        <div className="stub-reveal p-5">
+          <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             {booking.event.name}
           </h3>
-          <p className="mt-1.5 text-sm text-[#B3B3B3]">
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
             {booking.event.venue} · {formatEventDateTime(booking.event.dateTime)}
           </p>
         </div>
 
-        <div className="grid grid-cols-12 items-end gap-3 border-t border-white/10 bg-[#1A1A1A] px-5 py-4">
+        <div className="stub-reveal grid grid-cols-12 items-end gap-3 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-4">
           <div className="col-span-6">
-            <p className="text-xs text-[#9E9E9E]">Booking ID</p>
-            <p className="mt-0.5 truncate font-mono text-xs text-[#E5E5E5]">{booking.id}</p>
+            <p className="text-xs text-[var(--text-secondary)]">Booking ID</p>
+            <p className="mt-0.5 truncate font-mono text-xs text-[var(--text-primary)]">
+              {booking.id}
+            </p>
           </div>
           <div className="col-span-3 flex items-center justify-center" data-testid="ticket-barcode">
             <div className="flex h-7 items-stretch gap-[2px]" aria-hidden="true">
               {BARCODE_WIDTHS.map((w, index) => (
-                <span key={index} className="bg-white/75" style={{ width: `${w}px` }} />
+                <span
+                  key={index}
+                  className="bg-[var(--text-primary)]/80"
+                  style={{ width: `${w}px` }}
+                />
               ))}
             </div>
           </div>
           <div className="col-span-3 text-right">
-            <p className="text-xs text-[#9E9E9E]">Total paid</p>
-            <p className="mt-0.5 text-lg font-bold tabular-nums text-white">
+            <p className="text-xs text-[var(--text-secondary)]">Total paid</p>
+            <p className="mt-0.5 text-lg font-bold tabular-nums text-[var(--text-primary)]">
               {formatCurrency(booking.totalPrice)}
             </p>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-3">
+      <div className="stub-reveal flex flex-wrap items-center justify-end gap-3">
         <Button
           component={Link}
           href="/bookings"
           variant="outlined"
           startIcon={<Ticket className="h-4 w-4" />}
-          sx={{ borderColor: '#3A3A3A', color: '#FFFFFF' }}
+          sx={{ borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}
         >
           View My Bookings
         </Button>

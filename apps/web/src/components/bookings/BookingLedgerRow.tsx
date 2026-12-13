@@ -36,66 +36,70 @@ export function BookingLedgerRow({
 
   return (
     <article
-      className={`flex flex-col justify-between gap-5 border border-white/10 border-l-4 bg-[#181818] p-5 shadow-[0_10px_28px_rgba(0,0,0,0.35)] md:flex-row md:items-center rounded-[4px] ${
-        isConfirmed ? 'border-l-[#46D369]' : 'border-l-[#525252] opacity-85'
+      className={`flex flex-col justify-between gap-5 border border-[var(--border-hairline)] border-l-4 bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)] md:flex-row md:items-center rounded-[4px] ${
+        isConfirmed ? 'border-l-[var(--status-available)]' : 'border-l-[var(--border-strong)] opacity-80'
       }`}
     >
       <div className="flex items-start gap-4">
-        <div className="relative hidden aspect-video w-36 shrink-0 overflow-hidden border border-white/10 bg-[#0E0E0E] sm:block rounded-[2px]">
+        <div className="relative hidden aspect-video w-36 shrink-0 overflow-hidden border border-[var(--border-hairline)] bg-[#0E0E0E] sm:block rounded-[2px]">
           <img
             src={artwork.src}
             alt=""
             aria-hidden="true"
-            className="h-full w-full object-cover opacity-85"
+            className="h-full w-full object-cover opacity-90"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"
           />
         </div>
 
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span
-              className={`font-semibold ${isConfirmed ? 'text-[#46D369]' : 'text-[#808080]'}`}
+              className={`font-semibold ${
+                isConfirmed ? 'text-[var(--status-available)]' : 'text-[var(--text-muted)]'
+              }`}
             >
               {isConfirmed ? 'Confirmed' : 'Cancelled'}
             </span>
-            <span aria-hidden="true" className="text-white/25">
+            <span aria-hidden="true" className="text-[var(--text-muted)]">
               ·
             </span>
-            <span className="capitalize text-[#A3A3A3]">{booking.event.category}</span>
+            <span className="capitalize text-[var(--text-secondary)]">
+              {booking.event.category}
+            </span>
           </div>
 
-          <h2 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-white">
+          <h2 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-[var(--text-primary)]">
             {booking.event.name}
           </h2>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#B3B3B3]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--text-secondary)]">
             <span className="flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 text-[#737373]" aria-hidden="true" />
+              <MapPin className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
               {booking.event.venue}
             </span>
             <span className="flex items-center gap-1.5 tabular-nums">
-              <Calendar className="h-3.5 w-3.5 text-[#737373]" aria-hidden="true" />
+              <Calendar className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
               {formatEventDateTime(booking.event.dateTime)}
             </span>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-6 border-t border-white/[0.06] pt-4 md:border-t-0 md:pt-0">
+      <div className="flex flex-wrap items-center justify-between gap-6 border-t border-[var(--border-hairline)] pt-4 md:border-t-0 md:pt-0">
         <div className="flex items-center gap-6">
           <div>
-            <p className="text-xs text-[#9E9E9E]">Tickets</p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-base font-bold tabular-nums text-white">
-              <Ticket className="h-4 w-4 text-[#A3A3A3]" aria-hidden="true" />
+            <p className="text-xs text-[var(--text-secondary)]">Tickets</p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-base font-bold tabular-nums text-[var(--text-primary)]">
+              <Ticket className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
               {booking.tickets}
             </p>
           </div>
           <div>
-            <p className="text-xs text-[#9E9E9E]">Total paid</p>
-            <p className="mt-0.5 text-lg font-bold tabular-nums text-white">
+            <p className="text-xs text-[var(--text-secondary)]">Total paid</p>
+            <p className="mt-0.5 text-lg font-bold tabular-nums text-[var(--text-primary)]">
               {formatCurrency(booking.totalPrice)}
             </p>
           </div>
@@ -110,11 +114,11 @@ export function BookingLedgerRow({
           sx={
             canCancel
               ? {
-                  borderColor: '#E50914',
-                  color: '#FFFFFF',
+                  borderColor: 'var(--brand-crimson)',
+                  color: 'var(--brand-crimson)',
                   '&:hover': {
-                    borderColor: '#F6121D',
-                    backgroundColor: 'rgba(229, 9, 20, 0.14)'
+                    borderColor: 'var(--brand-crimson-hover)',
+                    backgroundColor: 'rgba(217, 8, 18, 0.08)'
                   }
                 }
               : undefined
