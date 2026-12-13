@@ -234,14 +234,14 @@ NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost npm run test:e2e --wor
 
 | Check / Workspace | Result | Coverage / Scope Notes |
 | --- | --- | --- |
-| **Backend (`apps/api` Vitest — with `TEST_DATABASE_URL`)** | **28 passed (28) files**<br>**86 passed (86) tests** (`0` skipped) | **95.9% Stmts \| 86.75% Branch \| 94.78% Funcs \| 95.9% Lines** (`src/repositories`: **100%** lines/functions). Includes 4 real PostgreSQL 16 integration suites (`apiFlow.int.test.ts`, `bookingRepository.int.test.ts`, `eventRepository.int.test.ts`, `userRepository.int.test.ts`) verifying HTTP-to-SQL registration/login, case-insensitive unique `eventCode`, search filters, delete protection, concurrency `FOR UPDATE` locks, and post-start cancellation blocks. (Without `TEST_DATABASE_URL`, the 24 unit files / 81 tests pass and the 4 DB suites skip cleanly.) |
+| **Backend (`apps/api` Vitest — with `TEST_DATABASE_URL`)** | **28 passed (28) files**<br>**91 passed (91) tests** (`0` skipped) | **96.14% Stmts \| 86.3% Branch \| 94.78% Funcs \| 96.14% Lines** (`src/repositories`: **100%** lines/functions). Includes 4 real PostgreSQL 16 integration suites (`apiFlow.int.test.ts` split into 6 focused HTTP-to-SQL rule specs, `bookingRepository.int.test.ts`, `eventRepository.int.test.ts`, `userRepository.int.test.ts`) verifying registration/login, case-insensitive unique `eventCode`, search filters, delete protection, concurrency `FOR UPDATE` locks, and post-start cancellation blocks. (Without `TEST_DATABASE_URL`, the 24 unit files / 81 tests pass and the 4 DB suites skip cleanly.) |
 | **Frontend (`apps/web` Vitest + RTL)** | **17 passed (17) files**<br>**43 passed (43) tests** | **85.23% Stmts \| 84.68% Branch \| 84.72% Funcs \| 85.23% Lines**. Covers cinema key-art registry (`artwork.ts`), Light/Dark MUI theme tokens (`ThemeModeContext`, `AppProviders`), `ScrollProgressBar`, Landing hero/mood bento grid & hover interactions, API client/error handling, AuthContext, AuthFormCard tab heading sync, CinemaNavbar theme toggle & mobile drawer, ProtectedRoute, HeroBillboard, EventCard hover lift, EventDiscoveryDashboard rail paddles, SearchFilterBar, BookingModal, TicketStubReceipt barcode, MyBookingsView, and AdminStudioView. |
-| **Browser E2E (`apps/web` Playwright)** | **3 passed (15.7s)** | Runs headless Google Chrome against production `next start`: (1) `live-fullstack.spec.ts` (**6.2s**, executed when `TEST_DATABASE_URL` is provided) spins up the real Express REST API + real PostgreSQL 16 database with zero stubs to verify registration, booking, seat decrement, cancellation, and seat restoration; (2) `stagepass.spec.ts` (2 specs) verifies patron + admin desktop/mobile journeys, `#filter-search` height `>= 36px`, and zero `rounded-full` pills. |
+| **Browser E2E (`apps/web` Playwright)** | **3 passed (15.5s)** | Runs headless Google Chrome against production `next start`: (1) `live-fullstack.spec.ts` (**6.3s**, executed when `TEST_DATABASE_URL` is provided) spins up the real Express REST API + real PostgreSQL 16 database with zero stubs to verify registration, booking, seat decrement, cancellation, and seat restoration; (2) `stagepass.spec.ts` (2 specs) verifies patron + admin desktop/mobile journeys, `#filter-search` height `>= 36px`, and zero `rounded-full` pills. |
 | **Netlify Bundle Check (`esbuild`)** | **Passed (exit 0, 158ms)** | Bundles `netlify/functions/api.mts` cleanly with `pg-native` marked external. |
 | **Typecheck (`tsc --noEmit` & `next typegen`)** | **Passed (exit 0)** | Zero TypeScript errors across `apps/api` and `apps/web`. |
 | **Lint (`eslint`)** | **Passed (exit 0)** | Clean ESLint pass across both workspaces. |
 | **Production Build (`tsc` & `next build`)** | **Passed (exit 0)** | Compiled `apps/api/dist` and all Next.js App Router pages (`/`, `/admin`, `/bookings`, `/login`, `/register`). |
-| **CI PostgreSQL 16 Pipeline** | **Passing on PRs #1–#13** | Runs `npm run db:migrate`, `typecheck`, `lint`, `test:coverage` (including all 4 real Postgres integration suites), and `build`. |
+| **CI PostgreSQL 16 Pipeline** | **Passing on PRs #1–#14** | Runs `npm run db:migrate`, `typecheck`, `lint`, `test:coverage` (including all 4 real Postgres integration suites), and `build`. |
 
 ### Sprint-by-Sprint TDD History
 - **PR #1 (`feat/sprint-0-foundation`):** Monorepo workspaces, CI Postgres 16 pipeline, Express error framework, migrations & RLS hardening, Next.js base shell.
@@ -274,3 +274,10 @@ NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost npm run test:e2e --wor
 Using AI under strict engineering guardrails—sprint-by-sprint chunked PR reviews, mandatory failing tests before implementation, explicit domain rules, and real browser screenshot inspection—dramatically accelerated boilerplate, test coverage depth, and UI polish while keeping architectural control and code quality in human hands. Simply trusting generated code was not enough: visual inspection of rendered screenshots and strict typechecking/E2E runs caught subtle CSS cascade and framework version issues that unit tests alone missed.
 
 ---
+
+## Prompt History
+
+All AI sessions used on this assessment are preserved unedited under `prompts/`:
+
+- **Primary Coding Agent Session (Google Antigravity):** [prompts/antigravity-session-948b4840.jsonl](prompts/antigravity-session-948b4840.jsonl) — raw JSONL session archive with manually provisioned credentials, tokens, personal email, and local filesystem paths redacted cleanly per assessment guidelines.
+- **Independent Review & Kata Evaluation Session (Claude):** [prompts/claude-evaluation-session.md](prompts/claude-evaluation-session.md) ([public share link](https://claude.ai/share/fe8c5346-516f-4e36-ba3f-b5530e0dea07)).
