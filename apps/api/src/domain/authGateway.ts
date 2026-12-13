@@ -7,6 +7,7 @@ export interface AuthGatewayResult {
   email: string;
   role: UserRole;
   token: string;
+  passwordHash?: string;
 }
 
 export interface VerifiedTokenClaims {

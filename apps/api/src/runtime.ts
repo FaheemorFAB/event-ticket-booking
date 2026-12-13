@@ -12,8 +12,34 @@ import { PostgresUserRepository } from './repositories/userRepository.js';
 import { AuthService } from './services/authService.js';
 import { BookingService } from './services/bookingService.js';
 import { EventService } from './services/eventService.js';
+import { LOCAL_JWT_ISSUER, LocalAuthGateway } from './services/localAuthGateway.js';
 import { SupabaseAuthGateway } from './services/supabaseAuthGateway.js';
 import { SupabaseJwtVerifier } from './services/supabaseJwtVerifier.js';
+
+const DEV_LOCAL_JWT_FALLBACK = 'stagepass-local-dev-jwt-secret-min-32-chars';
+
+export function hasSupabaseAuthConfig(
+  env: Pick<AppEnv, 'SUPABASE_URL' | 'SUPABASE_ANON_KEY' | 'SUPABASE_SERVICE_ROLE_KEY'>
+): boolean {
+  return Boolean(
+    env.SUPABASE_URL?.trim() &&
+      env.SUPABASE_ANON_KEY?.trim() &&
+      env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+  );
+}
+
+export function resolveLocalJwtSecret(
+  env: Pick<AppEnv, 'NODE_ENV' | 'JWT_SECRET' | 'SUPABASE_JWT_SECRET'>
+): string {
+  const configured = env.JWT_SECRET?.trim() || env.SUPABASE_JWT_SECRET?.trim();
+  if (configured) {
+    return configured;
+  }
+  if (env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET must be set in production when Supabase Auth is not configured');
+  }
+  return DEV_LOCAL_JWT_FALLBACK;
+}
 
 export interface CorsOriginInputs {
   configuredOrigin: string;
@@ -66,6 +92,7 @@ export function createConfiguredApp(
     | 'SUPABASE_ANON_KEY'
     | 'SUPABASE_SERVICE_ROLE_KEY'
     | 'SUPABASE_JWT_SECRET'
+    | 'JWT_SECRET'
     | 'NODE_ENV'
     | 'PORT'
   >,
@@ -76,27 +103,36 @@ export function createConfiguredApp(
   const eventRepository = new PostgresEventRepository(pool);
   const bookingRepository = new PostgresBookingRepository(pool);
 
-  const lazyAuthGateway: IAuthGateway = {
-    registerUser(input) {
-      const { anonClient, adminClient } = createSupabaseClients(env);
-      return new SupabaseAuthGateway(anonClient, adminClient).registerUser(input);
-    },
-    loginUser(input) {
-      const { anonClient, adminClient } = createSupabaseClients(env);
-      return new SupabaseAuthGateway(anonClient, adminClient).loginUser(input);
-    },
-    deleteAuthUser(authUserId) {
-      const { anonClient, adminClient } = createSupabaseClients(env);
-      return new SupabaseAuthGateway(anonClient, adminClient).deleteAuthUser(authUserId);
-    }
-  };
+  const useSupabase = hasSupabaseAuthConfig(env);
 
-  const tokenVerifier = new SupabaseJwtVerifier({
-    supabaseUrl: env.SUPABASE_URL,
-    jwtSecret: env.SUPABASE_JWT_SECRET
-  });
+  const authGateway: IAuthGateway = useSupabase
+    ? {
+        registerUser(input) {
+          const { anonClient, adminClient } = createSupabaseClients(env);
+          return new SupabaseAuthGateway(anonClient, adminClient).registerUser(input);
+        },
+        loginUser(input) {
+          const { anonClient, adminClient } = createSupabaseClients(env);
+          return new SupabaseAuthGateway(anonClient, adminClient).loginUser(input);
+        },
+        deleteAuthUser(authUserId) {
+          const { anonClient, adminClient } = createSupabaseClients(env);
+          return new SupabaseAuthGateway(anonClient, adminClient).deleteAuthUser(authUserId);
+        }
+      }
+    : new LocalAuthGateway(userRepository, resolveLocalJwtSecret(env));
 
-  const authService = new AuthService(lazyAuthGateway, userRepository);
+  const tokenVerifier = useSupabase
+    ? new SupabaseJwtVerifier({
+        supabaseUrl: env.SUPABASE_URL,
+        jwtSecret: env.SUPABASE_JWT_SECRET
+      })
+    : new SupabaseJwtVerifier({
+        issuer: LOCAL_JWT_ISSUER,
+        jwtSecret: resolveLocalJwtSecret(env)
+      });
+
+  const authService = new AuthService(authGateway, userRepository);
   const eventService = new EventService(eventRepository);
   const bookingService = new BookingService(bookingRepository);
   const requireAuth = createAuthMiddleware({ tokenVerifier, userRepository });

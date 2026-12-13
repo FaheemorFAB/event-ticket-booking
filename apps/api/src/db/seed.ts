@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { createDatabasePool, withTransaction } from '../config/database.js';
 import { loadEnv, type AppEnv } from '../config/env.js';
 import { createSupabaseClients } from '../config/supabase.js';
+import { hashPassword } from '../domain/password.js';
+import { hasSupabaseAuthConfig } from '../runtime.js';
 
 interface SeedEventInput {
   eventCode: string;
@@ -57,10 +59,16 @@ const SAMPLE_EVENTS: SeedEventInput[] = [
 async function ensureSupabaseOrLocalUser(
   env: AppEnv,
   input: { name: string; email: string; password: string; role: 'admin' | 'user' }
-): Promise<{ id: string; email: string; name: string; role: 'admin' | 'user' }> {
+): Promise<{
+  id: string;
+  email: string;
+  name: string;
+  role: 'admin' | 'user';
+  passwordHash: string | null;
+}> {
   const normalizedEmail = input.email.trim().toLowerCase();
 
-  if (env.SUPABASE_URL && env.SUPABASE_ANON_KEY && env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (hasSupabaseAuthConfig(env)) {
     const { adminClient } = createSupabaseClients(env);
     const listResult = await adminClient.auth.admin.listUsers({ page: 1, perPage: 200 });
     if (listResult.error) {
@@ -77,7 +85,13 @@ async function ensureSupabaseOrLocalUser(
         user_metadata: { name: input.name },
         app_metadata: { role: input.role }
       });
-      return { id: existing.id, email: normalizedEmail, name: input.name, role: input.role };
+      return {
+        id: existing.id,
+        email: normalizedEmail,
+        name: input.name,
+        role: input.role,
+        passwordHash: null
+      };
     }
 
     const created = await adminClient.auth.admin.createUser({
@@ -96,7 +110,8 @@ async function ensureSupabaseOrLocalUser(
       id: created.data.user.id,
       email: normalizedEmail,
       name: input.name,
-      role: input.role
+      role: input.role,
+      passwordHash: null
     };
   }
 
@@ -104,7 +119,8 @@ async function ensureSupabaseOrLocalUser(
     id: randomUUID(),
     email: normalizedEmail,
     name: input.name,
-    role: input.role
+    role: input.role,
+    passwordHash: hashPassword(input.password)
   };
 }
 
@@ -132,11 +148,14 @@ export async function runSeed(env: AppEnv): Promise<void> {
     await withTransaction(pool, async (client) => {
       for (const user of [adminUser, patronUser]) {
         await client.query(
-          `INSERT INTO users (id, name, email, role)
-           VALUES ($1, $2, $3, $4)
+          `INSERT INTO users (id, name, email, role, password_hash)
+           VALUES ($1, $2, $3, $4, $5)
            ON CONFLICT (LOWER(TRIM(email)))
-           DO UPDATE SET name = EXCLUDED.name, role = EXCLUDED.role, updated_at = NOW();`,
-          [user.id, user.name, user.email, user.role]
+           DO UPDATE SET name = EXCLUDED.name,
+                         role = EXCLUDED.role,
+                         password_hash = COALESCE(EXCLUDED.password_hash, users.password_hash),
+                         updated_at = NOW();`,
+          [user.id, user.name, user.email, user.role, user.passwordHash]
         );
       }
 

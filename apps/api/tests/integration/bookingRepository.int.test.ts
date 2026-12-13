@@ -6,11 +6,11 @@ import { runMigrations } from '../../src/db/migrate.js';
 import { PostgresBookingRepository } from '../../src/repositories/bookingRepository.js';
 import { PostgresEventRepository } from '../../src/repositories/eventRepository.js';
 import { PostgresUserRepository } from '../../src/repositories/userRepository.js';
-import { ConflictError } from '../../src/domain/errors.js';
+import { ConflictError, ForbiddenError } from '../../src/domain/errors.js';
 
 const testDbUrl = process.env.TEST_DATABASE_URL;
 
-describe.runIf(Boolean(testDbUrl))('PostgresBookingRepository Concurrency Integration', () => {
+describe.runIf(Boolean(testDbUrl))('PostgresBookingRepository Concurrency & Domain Rules Integration', () => {
   let pool: Pool;
   let userRepo: PostgresUserRepository;
   let eventRepo: PostgresEventRepository;
@@ -70,7 +70,9 @@ describe.runIf(Boolean(testDbUrl))('PostgresBookingRepository Concurrency Integr
     const updatedAfterBook = await eventRepo.findById(event.id);
     expect(updatedAfterBook?.seatsAvailable).toBe(0);
 
-    const firstBookingId = (successes[0] as PromiseFulfilledResult<Awaited<ReturnType<typeof bookingRepo.bookTickets>>>).value.booking.id;
+    const firstBookingId = (
+      successes[0] as PromiseFulfilledResult<Awaited<ReturnType<typeof bookingRepo.bookTickets>>>
+    ).value.booking.id;
     const cancelOutcomes = await Promise.allSettled([
       bookingRepo.cancelBooking({ bookingId: firstBookingId, userId, now }),
       bookingRepo.cancelBooking({ bookingId: firstBookingId, userId, now })
@@ -85,5 +87,79 @@ describe.runIf(Boolean(testDbUrl))('PostgresBookingRepository Concurrency Integr
     await pool.query('DELETE FROM bookings WHERE event_id = $1', [event.id]);
     await pool.query('DELETE FROM events WHERE id = $1', [event.id]);
     await pool.query('DELETE FROM users WHERE id = $1', [userId]);
+  });
+
+  it('rejects past-event booking, rejects post-start cancellation without restoring seats, and blocks non-owner cancellation in PostgreSQL', async () => {
+    const ownerId = randomUUID();
+    const otherUserId = randomUUID();
+    await userRepo.create({
+      id: ownerId,
+      name: 'Owner Patron',
+      email: `owner-${ownerId}@stagepass.test`,
+      role: 'user'
+    });
+    await userRepo.create({
+      id: otherUserId,
+      name: 'Other Patron',
+      email: `other-${otherUserId}@stagepass.test`,
+      role: 'user'
+    });
+
+    const event = await eventRepo.create({
+      eventCode: `PASTCAN-${Date.now()}`,
+      name: 'Midnight Time Boundary Show',
+      venue: 'Metro Theatre',
+      category: 'theatre',
+      dateTime: '2027-06-01T19:00:00.000Z',
+      ticketPriceCents: 4999,
+      seatsAvailable: 10
+    });
+
+    // Reject booking after start time
+    await expect(
+      bookingRepo.bookTickets({
+        userId: ownerId,
+        eventId: event.id,
+        tickets: 2,
+        now: new Date('2027-06-01T19:00:01.000Z')
+      })
+    ).rejects.toThrow(ConflictError);
+
+    // Book 3 tickets before start time -> totalPrice = 149.97 exact cents math
+    const booked = await bookingRepo.bookTickets({
+      userId: ownerId,
+      eventId: event.id,
+      tickets: 3,
+      now: new Date('2027-05-01T00:00:00.000Z')
+    });
+    expect(booked.booking.totalPrice).toBe(149.97);
+    expect(booked.event.seatsAvailable).toBe(7);
+
+    // Non-owner cancellation blocked with ForbiddenError
+    await expect(
+      bookingRepo.cancelBooking({
+        bookingId: booked.booking.id,
+        userId: otherUserId,
+        now: new Date('2027-05-02T00:00:00.000Z')
+      })
+    ).rejects.toThrow(ForbiddenError);
+
+    // Cancellation after event start blocked with ConflictError and seats remain decremented
+    await expect(
+      bookingRepo.cancelBooking({
+        bookingId: booked.booking.id,
+        userId: ownerId,
+        now: new Date('2027-06-01T19:05:00.000Z')
+      })
+    ).rejects.toThrow(ConflictError);
+
+    const refreshedEvent = await eventRepo.findById(event.id);
+    expect(refreshedEvent?.seatsAvailable).toBe(7);
+    const list = await bookingRepo.listByUser(ownerId);
+    expect(list[0]?.status).toBe('confirmed');
+
+    await pool.query('DELETE FROM bookings WHERE event_id = $1', [event.id]);
+    await pool.query('DELETE FROM events WHERE id = $1', [event.id]);
+    await pool.query('DELETE FROM users WHERE id IN ($1, $2)', [ownerId, otherUserId]);
   });
 });

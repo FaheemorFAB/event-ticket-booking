@@ -30,7 +30,8 @@ export class AuthService {
         id: authResult.authUserId,
         name: authResult.name,
         email: authResult.email,
-        role: 'user'
+        role: 'user',
+        ...(authResult.passwordHash !== undefined ? { passwordHash: authResult.passwordHash } : {})
       });
 
       return {

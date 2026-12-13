@@ -1,5 +1,30 @@
 import '@testing-library/jest-dom/vitest';
-import { vi } from 'vitest';
+import { afterAll, afterEach, vi } from 'vitest';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+const ensureRaf = () => {
+  if (typeof globalThis.requestAnimationFrame === 'undefined') {
+    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) =>
+      Number(setTimeout(() => cb(Date.now()), 0))) as unknown as typeof requestAnimationFrame;
+  }
+  if (typeof globalThis.cancelAnimationFrame === 'undefined') {
+    globalThis.cancelAnimationFrame = ((id: number) =>
+      clearTimeout(id)) as unknown as typeof cancelAnimationFrame;
+  }
+};
+
+ensureRaf();
+
+afterEach(() => {
+  for (const trigger of ScrollTrigger.getAll()) {
+    trigger.kill();
+  }
+});
+
+afterAll(() => {
+  ensureRaf();
+  ScrollTrigger.killAll();
+});
 
 if (typeof window !== 'undefined' && !window.matchMedia) {
   Object.defineProperty(window, 'matchMedia', {
