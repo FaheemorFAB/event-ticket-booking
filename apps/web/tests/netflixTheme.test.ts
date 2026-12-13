@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { netflixTheme, ZERO_PILL_RADIUS_PX } from '../src/theme/netflixTheme';
+import {
+  createStagePassTheme,
+  netflixTheme,
+  stagePassLightTheme,
+  ZERO_PILL_RADIUS_PX
+} from '../src/theme/netflixTheme';
 
 describe('Netflix Cinema Theme Tokens & Zero-Pill Invariant', () => {
   it('defines Netflix obsidian palette and signature crimson primary action', () => {
@@ -9,6 +14,15 @@ describe('Netflix Cinema Theme Tokens & Zero-Pill Invariant', () => {
     expect(netflixTheme.palette.background.paper).toBe('#181818');
     expect(netflixTheme.typography.h1).toMatchObject({ fontWeight: 700 });
     expect(netflixTheme.typography.button).toMatchObject({ textTransform: 'none', fontWeight: 700 });
+  });
+
+  it('provides a warm bright gallery Light Mode theme with accessible contrast', () => {
+    expect(stagePassLightTheme.palette.mode).toBe('light');
+    expect(stagePassLightTheme.palette.background.default).toBe('#F7F5F0');
+    expect(stagePassLightTheme.palette.background.paper).toBe('#FFFFFF');
+    expect(stagePassLightTheme.palette.text.primary).toBe('#121212');
+    expect(createStagePassTheme('light').palette.primary.main).toBe('#D90812');
+    expect(createStagePassTheme('dark').palette.background.default).toBe('#141414');
   });
 
   it('enforces sharp rectangular geometry and forbids pill radii', () => {
